@@ -14,15 +14,21 @@ export default class SessionModel{
     public async create(session: SessionDTO) {
 
         const query = `
-            INSERT INTO session (idUser, refreshToken, createdAt, expiresAt, role)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO session (id, refreshToken, createdAt, expiresAt, role, idResume)
+            VALUES (?, ?, ?, ?, ?, ?)
         `;
-        const values = [session.id, session.refreshToken, session.createdAt, session.expiresAt, session.role];
+
+        const values = [
+            session.id, 
+            session.refreshToken, 
+            session.createdAt, 
+            session.expiresAt, 
+            session.role, 
+            session.idResume ?? null
+        ];
+
         const [result] = await this.db.execute<ResultSetHeader>(query, values);
-
-        console.log(result.affectedRows)
         
-
         return result;
     }
 
@@ -37,5 +43,17 @@ export default class SessionModel{
         const [result] = await this.db.execute<Session[]>(query, [refresh.refreshToken]);
 
         return result[0] ?? null;
+    }
+
+    public async logout(id: number, role: string){
+        const query = `
+            DELETE FROM session
+            WHERE id = ?
+                AND role = ?
+        `
+
+        const [result] = await this.db.execute<ResultSetHeader>(query, [id, role])
+
+        return result
     }
 }

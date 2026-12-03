@@ -4,4 +4,5 @@ export interface SessionDTO{
     createdAt: Date;
     expiresAt: Date;
     role: string;
+    idResume?: number
 }
