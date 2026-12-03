@@ -15,8 +15,8 @@ export default class OfferController {
         next: NextFunction
     ) {
         try {
+            const idCompany = req.user?.id ?? 1 //TODO: QUITAR CUANDO SE HAGAN LAS PRUEBAS
             const { 
-                idCompany, 
                 title, 
                 description, 
                 location, 
@@ -25,6 +25,7 @@ export default class OfferController {
                 salaryMax, 
                 expireDate, 
             } = req.body;
+
 
             const auditContext = AuditContextConstructor.get(req);
 
@@ -71,8 +72,6 @@ export default class OfferController {
                 skills: (req.query.skills as any) ?? req.body?.skills,
             };
 
-            //console.log(filterDTO)
-
             const response = await this.offerService.get(page, limit, idUser, filterDTO);
 
             return res.status(200).json(response);
@@ -88,12 +87,22 @@ export default class OfferController {
     ){
         try {
             const idCompany = req.user?.id ?? Number(req.params.id)
+            const page = Number(req.query.page ?? req.body?.page ?? 1);
+            const limit = Number(req.query.limit ?? req.body?.limit ?? 10);
+
+            if (Number.isNaN(page) || page <= 0) {
+                throw new HttpError("Page invalid", 400);
+            }
+
+            if (Number.isNaN(limit) || limit <= 0) {
+                throw new HttpError("Limit invalid", 400);
+            }
 
             if (Number.isNaN(idCompany)) {
                 throw new HttpError("Company Id invalid", 400);
             }
 
-            const response = await this.offerService.getAllCompany(idCompany)
+            const response = await this.offerService.getAllCompany(idCompany, page, limit)
 
             res.status(200).json(response)
         } catch (error) {
@@ -149,5 +158,27 @@ export default class OfferController {
             } 
             next(error);
         } 
+    }
+
+    public async delete(
+        req: AuthRequest,
+        res: Response,
+        next: NextFunction
+    ) {
+        try {
+            const idOffer = Number(req.params.idOffer)
+
+            if (Number.isNaN(idOffer)) {
+                throw new HttpError("Id invalido", 400);
+            }
+
+            const auditContext = AuditContextConstructor.get(req)
+
+            const response = await this.offerService.delete(idOffer, auditContext)
+
+            res.status(200).json(response)
+        } catch (error) {
+            next(error)
+        }
     }
 }

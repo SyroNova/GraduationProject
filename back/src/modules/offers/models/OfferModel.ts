@@ -41,8 +41,6 @@ export default class OfferModel {
     public async get(offset: number, limit: number, idUser: number, filters?: FilterOfferDTO) {
         const { search, location, contractType, salaryMin, salaryMax, skills } = this.getFilters(filters || {});
 
-        console.log(contractType)
-
         const [results] = await this.db.query<[OfferDB[], RowDataPacket[]]>(
             'CALL sp_filter_offers(?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [idUser, search, location, contractType, salaryMin, salaryMax, skills, limit, offset]
@@ -54,18 +52,20 @@ export default class OfferModel {
         return { result, total };
     }
 
-    public async getAllCompany(idCompany: number){
+    public async getAllCompany(idCompany: number, offset: number, limit: number){
         const query = `
             SELECT
                 *
             FROM offers
             WHERE idCompany = ?
-            ORDER BY createdAt
+            ORDER BY createdAt DESC
+            LIMIT ? OFFSET ?
         `
 
-        const [result] = await this.db.execute<OfferDB[]>(query, [idCompany])
+        const [result] = await this.db.execute<OfferDB[]>(query, [idCompany, limit, offset])
+        const total = await this.getTotalCompany(idCompany)
 
-        return result
+        return { result, total }
     }
 
     public async getById(id: number) {
@@ -97,6 +97,30 @@ export default class OfferModel {
         const [result] = await this.db.execute<ResultSetHeader>(query, values);
 
         return result;
+    }
+
+    public async delete(idOffer: number){
+        const query = `
+            DELETE FROM offers
+            WHERE idOffer = ?
+        `
+
+        const [result] = await this.db.execute<ResultSetHeader>(query, [idOffer])
+
+        return result
+    }
+
+    private async getTotalCompany(idCompany: number){
+        const query = `
+            SELECT 
+                COUNT(*) total
+            FROM offers
+            WHERE idCompany = ?
+        `
+
+        const [result] = await this.db.execute<RowDataPacket[]>(query, [idCompany])
+
+        return result[0].total
     }
 
     private getFilters(filters: FilterOfferDTO) {

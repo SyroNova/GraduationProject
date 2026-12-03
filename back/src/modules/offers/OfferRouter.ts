@@ -2,6 +2,7 @@ import { Router } from "express";
 import InterfaceRouter from "../../shared/InterfaceRouter.js";
 import { validateRequestBody, validateRequestParams, validateRequestQuery, validateUpdateRequest } from "../../middlewares/ValidateMiddleware.js";
 import OfferController from "./OfferController.js";
+import { authMiddleware } from "../../middlewares/AuthMiddleware.js";
 
 export default class OfferRouter implements InterfaceRouter{
     path: string;
@@ -10,6 +11,7 @@ export default class OfferRouter implements InterfaceRouter{
     constructor(private readonly offerController: OfferController){
         this.router = Router();
         this.path= "/offers";
+        this.router.use(authMiddleware)
         this.routes();
     }
 
@@ -28,6 +30,7 @@ export default class OfferRouter implements InterfaceRouter{
 
         this.router.get(
             '/get/company/:id',
+            validateRequestQuery(['page', 'limit']),
             validateRequestParams(['id']),
             this.offerController.getAllCompany.bind(this.offerController)
         )
@@ -42,6 +45,12 @@ export default class OfferRouter implements InterfaceRouter{
             '/update/:id',
             validateUpdateRequest(['title', 'salaryMin', 'salaryMax', 'description', 'location', 'contractType', 'expireDate', 'documents']),
             this.offerController.update.bind(this.offerController)
+        )
+
+        this.router.delete(
+            '/delete/:idOffer',
+            validateRequestParams(['idOffer']),
+            this.offerController.delete.bind(this.offerController)
         )
     }
 
