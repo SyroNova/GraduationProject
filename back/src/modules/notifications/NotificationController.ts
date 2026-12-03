@@ -63,7 +63,7 @@ export default class NotificationController{
         next: NextFunction
     ){
         try {
-            const recipientId = req.user?.id ?? 5
+            const recipientId = req.user?.id ?? 1
 
             if(Number.isNaN(recipientId)){
                 throw new HttpError("IdRecipient not valid", 400)
@@ -83,7 +83,7 @@ export default class NotificationController{
         next: NextFunction
     ){
         try {
-            const recipientId = req.user?.id ?? 5
+            const recipientId = req.user?.id ?? 1
 
             if(Number.isNaN(recipientId)){
                 throw new HttpError("IdRecipient not valid", 400)
