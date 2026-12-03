@@ -82,7 +82,7 @@ export default class DocumentController{
 
             res.setHeader(
                 "Content-Disposition",
-                `inline; filename="${doc.fileName}"`
+                `attachment; filename="${doc.fileName}"`
             )
 
             res.status(200).send(doc.file)
