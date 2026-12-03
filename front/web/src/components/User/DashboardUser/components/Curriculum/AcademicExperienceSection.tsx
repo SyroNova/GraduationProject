@@ -13,9 +13,10 @@ type Props = {
     idResume: string
     academicExperience: AcademicExperience[]
     setCurriculum: React.Dispatch<React.SetStateAction<Curriculum | null>>
+    editable: boolean
 }
 
-export default function AcademicExperienceSection({ idResume, academicExperience, setCurriculum }: Readonly<Props>){
+export default function AcademicExperienceSection({ idResume, academicExperience, setCurriculum, editable }: Readonly<Props>){
     const [editingId, setEditingId] = useState<number | null>(null)
     const [isAdding, setIsAdding] = useState(academicExperience.length === 0)
     const [isEditing, setIsEditing] = useState(false)
@@ -74,23 +75,25 @@ export default function AcademicExperienceSection({ idResume, academicExperience
                                 <FaGraduationCap size={45}/>
                                 <Card.Title className="fs-4 m-0 ms-4">Experiencia academica</Card.Title>
                             </Col>
-                            {isEditing ?
-                                <Col sm="auto">
-                                    <Button className="btn-link bg-transparent" onClick={() => {
-                                        console.log(hasChanges)
-                                        if(hasChanges){
-                                            setShowModal(true)
-                                            return
-                                        }
-                                        setIsEditing(false)
-                                        setIsAdding(academicExperience.length === 0)
-                                        setEditingId(null)
-                                    }}>Salir</Button>
-                                </Col>
-                                :
-                                <Col sm="auto">
-                                    <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
-                                </Col>
+                            {editable && (
+                                isEditing ?
+                                    <Col sm="auto">
+                                        <Button className="btn-link bg-transparent" onClick={() => {
+                                            console.log(hasChanges)
+                                            if(hasChanges){
+                                                setShowModal(true)
+                                                return
+                                            }
+                                            setIsEditing(false)
+                                            setIsAdding(academicExperience.length === 0)
+                                            setEditingId(null)
+                                        }}>Salir</Button>
+                                    </Col>
+                                    :
+                                    <Col sm="auto">
+                                        <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
+                                    </Col>
+                                )
                             }
                         </Row>
                         <div className="d-flex flex-column gap-3">
