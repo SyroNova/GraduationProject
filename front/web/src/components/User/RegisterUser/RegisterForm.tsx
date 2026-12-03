@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../../../assets/Logo.png";
-import { Button, Card, Form, InputGroup } from "react-bootstrap";
+import { Alert, Button, Card, Form, InputGroup } from "react-bootstrap";
 import { IoEyeOff } from "react-icons/io5";
 import { IoMdEye } from "react-icons/io";
 import * as yup from "yup";
@@ -25,6 +25,7 @@ export default function RegisterForm({onNext}: Readonly<Props>){
     
     const [iconPassword, setIconPassword] = useState(true);
     const [iconPasswordConfirm, setIconPasswordConfirm] = useState(true);
+    const [error, setError] = useState("")
     const navigator = useNavigate()
 
 
@@ -33,13 +34,19 @@ export default function RegisterForm({onNext}: Readonly<Props>){
         document: yup.string().required("La cedula es requerida"),
         documentType: yup.string().required("El tipo de cedula es requerido"),
         phone: yup.string().required("El telefono es requerido"),
-        password: yup.string().required("La contraseña es requerida"),
+        password: yup.string()
+                .required("La contraseña es requerida")
+                .min(8, "La contraseña debe tener minimo 8 caracteres")
+                .max(64, "La contraseña no puede superar los 64 caracteres")
+                .matches(/[A-Z]/, "Debe tener al menos una mayúscula")
+                .matches(/[a-z]/, "Debe contener al menos una minúscula")
+                .matches(/\d/, "Debe contener al menos un número"),
         verifyPassword: yup.string().oneOf([yup.ref("password")], "Las contraseñas no coinciden").required("Requerido"),
     })
 
     return(
-        <Card style={{ width: '22rem' }} className="d-flex align-items-center justify-content-center">
-            <Card.Body>
+        <Card style={{ width: '45%' }} className="d-flex align-items-center justify-content-center">
+            <Card.Body style={{width: "80%"}}>
                 <div className="d-flex justify-content-center flex-column align-items-center">
                     <img src={logo} alt="logo" style={{ height: "170px", width: "170px", marginRight: "20px"}}  className="img-fluid" />
                     <p className="fw-bold fs-3 mb-0" style={{color: "var(--color-text-primary)"}}>UrNextJob</p>
@@ -88,8 +95,14 @@ export default function RegisterForm({onNext}: Readonly<Props>){
                         } catch (error) {
                             if(isAxiosError(error)){
                                 console.log(error.response?.data);
+                                if(error.response?.status === 409){
+                                    setError("Si ya se registro antes porfavor inicie sesión. En caso de que no, contactese con nosotros.")
+
+                                    setTimeout(() => {
+                                        setError("")
+                                    }, 3000)
+                                }
                             }
-                            console.log(error);
                         } finally{
                             setSubmitting(false);
                         }
@@ -217,7 +230,17 @@ export default function RegisterForm({onNext}: Readonly<Props>){
                     <p className="mb-0">¿Ya tienes una cuenta?</p>
                     <button type="button" className="btn btn-link p-0" onClick={() => navigator("/login/user")}>Inicia sesion aqui</button>
                 </div>
+                <div className="d-flex align-items-center justify-content-center gap-2 mt-2">
+                    <Link to="/" className="btn btn-link link-underline-light p-0">Volver al inicio</Link>
+                </div>
             </Card.Body>
+            {error !== "" && (
+                <div className="d-flex justify-content-center">
+                    <Alert variant="info" className="mt-4" style={{width: "80%"}}>
+                        {error}
+                    </Alert>
+                </div>
+            )}
         </Card>
     );
 }
