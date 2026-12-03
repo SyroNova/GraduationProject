@@ -2,6 +2,7 @@ import { Router } from "express";
 import InterfaceRouter from "../../shared/InterfaceRouter.js";
 import CompanyController from "./CompanyController.js";
 import { validateRequestBody, validateRequestParams } from "../../middlewares/ValidateMiddleware.js";
+import { authMiddleware } from "../../middlewares/AuthMiddleware.js";
 
 export default class CompanyRouter implements InterfaceRouter{
     public router: Router;
@@ -10,6 +11,7 @@ export default class CompanyRouter implements InterfaceRouter{
     constructor(private readonly companyController: CompanyController){
         this.router = Router();
         this.path = '/company';
+        this.router.use(authMiddleware)
         this.routes();
     }
 

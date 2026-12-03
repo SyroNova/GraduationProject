@@ -3,6 +3,7 @@ import InterfaceRouter from "../../shared/InterfaceRouter.js";
 import DocumentController from "./DocumentController.js";
 import { validateFiles, validateRequestBody, validateRequestParams } from "../../middlewares/ValidateMiddleware.js";
 import { upload } from "../../middlewares/MulterMIddleware.js";
+import { authMiddleware } from "../../middlewares/AuthMiddleware.js";
 
 export default class DocumentRouter implements InterfaceRouter{
     router: Router
@@ -11,6 +12,7 @@ export default class DocumentRouter implements InterfaceRouter{
     constructor(private readonly documentController: DocumentController){
         this.router = Router();
         this.path = '/document'
+        this.router.use(authMiddleware)
         this.routes()
     }
 

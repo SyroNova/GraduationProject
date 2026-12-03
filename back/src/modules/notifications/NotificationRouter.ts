@@ -1,6 +1,8 @@
 import { Router } from "express";
 import InterfaceRouter from "../../shared/InterfaceRouter.js";
 import NotificationController from "./NotificationController.js";
+import { validateRequestBody } from "../../middlewares/ValidateMiddleware.js";
+import { authMiddleware } from "../../middlewares/AuthMiddleware.js";
 
 export default class NotificationRouter implements InterfaceRouter{
     path: string;
@@ -9,6 +11,7 @@ export default class NotificationRouter implements InterfaceRouter{
     constructor(private readonly notiController: NotificationController){
         this.router = Router()
         this.path = '/notification'
+        this.router.use(authMiddleware)
         this.routes()
     }
     
@@ -16,6 +19,7 @@ export default class NotificationRouter implements InterfaceRouter{
     private routes(){
         this.router.post(
             '/create',
+            validateRequestBody(['recipientId', 'recipientType', 'type', 'referenceId', 'referenceType']),
             this.notiController.createNotification.bind(this.notiController)
         )
 

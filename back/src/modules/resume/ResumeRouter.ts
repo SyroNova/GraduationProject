@@ -21,6 +21,7 @@ export default class ResumeRouter implements InterfaceRouter{
     ) {
         this.router = Router()
         this.path = '/resume'
+        this.router.use(authMiddleware)
         this.routesResume()
         this.routesSkill()
         this.routesAcademicEx()
