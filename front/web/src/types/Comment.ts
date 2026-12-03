@@ -6,6 +6,7 @@ export default interface Comment{
     idParentComment: number | null
     authorName: string
     authorType: "company" | "user"
+    isDeleted: boolean
 }
 
 export interface CommentNode extends Comment{
