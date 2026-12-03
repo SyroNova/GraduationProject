@@ -39,6 +39,9 @@ export default class UserController {
                     idResume: response.idResume 
                 });
         } catch (error) {
+            if(error instanceof Error && 'code' in error && error.code === "ER_DUP_ENTRY"){
+                throw new HttpError("El usuario ya se encuentra registrado", 409)
+            }
             next(error);
         }
     }
@@ -86,9 +89,9 @@ export default class UserController {
     ): Promise<void> {
         const conn = await AuditConnection.get(req)
         try {
-            const { document, password, newPassword } = req.body;
+            const { document, currentPassword, newPassword } = req.body;
 
-            const response = await this.userService.changePassword({ document, password, newPassword }, conn);
+            const response = await this.userService.changePassword({ document, currentPassword, newPassword }, conn);
 
             res.status(200).json({ message: response })
         } catch (error) {
@@ -266,7 +269,7 @@ export default class UserController {
     }
 
     public async getAll(
-        req: AuthRequest,
+        _req: AuthRequest,
         res: Response,
         next: NextFunction
     ){
