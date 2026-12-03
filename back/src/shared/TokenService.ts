@@ -12,7 +12,7 @@ export default class TokenService{
     ){}
 
     public generateAccessToken(payload: Payload){
-        return jwt.sign(payload, env.jwtSecret, {
+        return jwt.sign(payload, env.jwtSecret!, {
             expiresIn: "2h"
         });
     }
