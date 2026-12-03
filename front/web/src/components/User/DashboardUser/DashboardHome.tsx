@@ -4,8 +4,8 @@ import { FaSearch } from "react-icons/fa";
 import axios from "../../../api/axios";
 import type Offer from "../../../types/Offer";
 import type { PaginatedResponse } from "../../../types/Pagination";
-import CustomPagination from "./components/CustomPagination";
-import OfferCard from "./components/OfferCard";
+import CustomPagination from "../../shared/CustomPagination";
+import OfferCard from "../../shared/Offer/OfferCard";
 import { CiFilter } from "react-icons/ci";
 import type FilterOffer from "../../../types/FilterOffer";
 import DropdownFilters from "./components/DropdownFilters";
@@ -137,7 +137,7 @@ export default function DashboardHome(){
                     {responseOffers?.data.map((offer: Offer) => {
                         return (
                             <Col key={offer.idOffer} xs={12} md={6}>
-                                <OfferCard data={offer} isFavorite={offer.isFavorite}/>
+                                <OfferCard data={offer} isFavorite={offer.isFavorite} isCompany={false}/>
                             </Col>
                         )
                     })}
