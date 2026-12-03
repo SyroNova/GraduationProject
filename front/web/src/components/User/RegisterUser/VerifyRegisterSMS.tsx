@@ -1,7 +1,6 @@
 import { Button, Card, Form, InputGroup } from "react-bootstrap";
 import logo from "../../../assets/Logo.png"
 import { useEffect, useState } from "react";
-import { IoMdArrowBack } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 import axios from "../../../api/axios";
 import { isAxiosError } from "axios";
@@ -13,9 +12,10 @@ const CODE_VERIFY_URL = "/auth/verify-code";
 
 type Props = {
     onBack: () => void
+    isVerifying: boolean
 }
 
-export default function VerifyRegisterSMS({onBack}: Readonly<Props>){
+export default function VerifyRegisterSMS({ onBack, isVerifying }: Readonly<Props>){
     const { document } = UseSms()
 
     const [smsCode, setSmsCode] = useState("");
@@ -49,6 +49,7 @@ export default function VerifyRegisterSMS({onBack}: Readonly<Props>){
 
     const handleSend = async () => {
         // Recordar cambiar en el backend el sms, para que cambie a isValidated a 1
+        console.log(document)
         try {
             const response = await axios.post(CODE_SEND_URL, JSON.stringify({ document: document ?? 109 }), { // cambiar por phone una vez hago un registro normal y recordar hacer protected routes
                 headers: {"Content-Type": "application/json"},
@@ -75,23 +76,26 @@ export default function VerifyRegisterSMS({onBack}: Readonly<Props>){
             setError("El codigo es obligatorio")
             return;
         }
-        
+
         try {
             const verify = await axios.post(CODE_VERIFY_URL, JSON.stringify({ document, code: smsCode }), {
                 headers: {"Content-Type": "application/json"},
                 withCredentials: true
-            });
+            })
             const message = verify?.data?.message;
             console.log(message)
+            if(isVerifying){
+                await navigator('/login/user')
+                return;
+            }
+            await navigator("/curriculum")
         } catch (error) {
             if(isAxiosError(error)){
                 setError(error.response?.data?.error)
             } else{
                 setError("Error desconocido")
             }
-            
         }
-        await navigator("/curriculum");
     }
 
 
@@ -123,10 +127,11 @@ export default function VerifyRegisterSMS({onBack}: Readonly<Props>){
                         </Form.Group>
                         <Button type="submit" className="btn btn-primary w-100" disabled={!!error}>Validar y continuar</Button>
                     </Form>
-                <button type="button" className="btn btn-link p-0 d-flex align-items-center justify-content-center gap-2 text-decoration-none" onClick={onBack}>
-                    <button type="button" className="btn btn-link p-0"><IoMdArrowBack color="black" /></button>
-                    <p className="mb-0">Retroceder</p>
-                </button>
+                <div className="d-flex align-items-center justify-content-center mt-2">
+                    <button type="button" className="btn btn-link p-0 text-decoration-none" onClick={onBack}>
+                        <p className="mb-0">Retroceder</p>
+                    </button>
+                </div>
             </Card.Body>
         </Card>
     );
