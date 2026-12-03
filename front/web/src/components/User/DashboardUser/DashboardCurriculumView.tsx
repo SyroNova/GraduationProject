@@ -13,9 +13,14 @@ import PersonalDataSection from "./components/Curriculum/PersonalDataSection"
 import type MetadataResponse from "../../../types/Curriculum/Document"
 import DocumentSection from "./components/Curriculum/DocumentSection"
 import { isAxiosError } from "axios"
+import { useParams } from "react-router-dom"
 
 export default function DashboardCurriculumView(){
-    
+
+    const { idUser, idResume } = useParams()
+
+    const isOwned = idUser == null && idResume == null
+
     const [curriculum, setCurriculum] = useState<Curriculum | null>(null)
     const [personalData, setPersonalData] = useState<User | null>(null)
     const [documents, setDocuments] = useState<MetadataResponse[] | null>(null)
@@ -48,10 +53,13 @@ export default function DashboardCurriculumView(){
                 setLoading(true)
                 setError("")
 
+                const userId = idUser ?? auth?.id
+                const resumeId = idResume ?? auth?.resumeId
+
                 const [resumeData, userData, documentsData] = await Promise.all([
-                    fetchCurriculum(auth?.resumeId),
-                    fetchPersonalData(auth?.id),
-                    fetchDocuments(auth?.resumeId)
+                    fetchCurriculum(resumeId),
+                    fetchPersonalData(userId),
+                    fetchDocuments(resumeId)
                 ])
 
                 setCurriculum(resumeData)
@@ -67,7 +75,7 @@ export default function DashboardCurriculumView(){
         
 
         void loadData()
-    }, [auth?.resumeId, auth?.id])
+    }, [auth?.resumeId, auth?.id, idResume, idUser])
 
     if(loading){
         return (
@@ -97,12 +105,15 @@ export default function DashboardCurriculumView(){
             printWindow.document.title = "Generando hoja de vida..."
             printWindow.document.body.innerHTML = '<p>Generando hoja de vida...<p>'
 
-            const response = await axios.get(`/resume/get/pdf/${1}`)
+            const resumeId = idResume ?? auth?.resumeId
+
+            const response = await axios.get(`/resume/get/pdf/${resumeId}`)
 
             const blob = new Blob([response.data], {type: 'text/html'})
             const url = URL.createObjectURL(blob)
             
             printWindow.location.href = url
+            URL.revokeObjectURL(url)
         } catch (error) {
             printWindow.close()
             if(isAxiosError(error)){
@@ -119,8 +130,8 @@ export default function DashboardCurriculumView(){
             }
             <div className="d-flex justify-content-between">
                 <div className="mt-4 ms-4">
-                    <h2 style={{color: "var(--color-text-primary)"}}>Mi Hoja de Vida</h2>
-                    <p className="text-muted" style={{color: "var(--color-text-secondary)"}}>Gestiona tu informacion profesional</p>
+                    <h2 style={{color: "var(--color-text-primary)"}}>{isOwned ? "Mi Hoja de Vida" : `Hoja de vida de ${personalData.name}`}</h2>
+                    <p className="text-muted" style={{color: "var(--color-text-secondary)"}}>{isOwned ? "Gestiona tu informacion profesional" : "Revisa su hoja de vida"}</p>
                 </div>
                 <div className="d-flex align-items-center">
                     <Button className="btn-light border-black me-4 d-flex align-items-center" onClick={handleExportPDF}>
@@ -132,17 +143,17 @@ export default function DashboardCurriculumView(){
             <hr className="mt-0"/>
             <div className="d-flex flex-column align-items-center mt-5 gap-5 mb-5">
                 {/**Section for the personal data */}
-                <PersonalDataSection personalData={personalData} setPersonalData={setPersonalData}/>
+                <PersonalDataSection personalData={personalData} setPersonalData={setPersonalData} editable={isOwned}/>
                 {/**Section for the professional profile */}
-                <ProfessionalProfileSection professionalProfile={curriculum.professionalProfile} setCurriculum={setCurriculum}/>
+                <ProfessionalProfileSection professionalProfile={curriculum.professionalProfile} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Section for the work experience */}
-                <WorkExperienceSection idResume={auth?.resumeId ?? "1"} workExperience={curriculum.workExperience} setCurriculum={setCurriculum}/>
+                <WorkExperienceSection idResume={auth?.resumeId ?? "1"} workExperience={curriculum.workExperience} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Section for the academic experience */}
-                <AcademicExperienceSection idResume={auth?.resumeId ?? "1"} academicExperience={curriculum.academicExperience} setCurriculum={setCurriculum} />
+                <AcademicExperienceSection idResume={auth?.resumeId ?? "1"} academicExperience={curriculum.academicExperience} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Card for the skills info */}
-                <SkillSection idResume={auth?.resumeId ?? "1"} skills={curriculum.skills} setCurriculum={setCurriculum}/>
+                <SkillSection idResume={auth?.resumeId ?? "1"} skills={curriculum.skills} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Section for the documents */}
-                <DocumentSection idResume={auth?.resumeId ?? "1"} documentsData={documents.length > 0 ? documents : null} setDocuments={setDocuments}/>
+                <DocumentSection idResume={auth?.resumeId ?? "1"} documentsData={documents.length > 0 ? documents : null} setDocuments={setDocuments} editable={isOwned}/>
             </div>
         </>
     )
