@@ -3,8 +3,8 @@ import type { PaginatedResponse } from "../../../types/Pagination";
 import type Offer from "../../../types/Offer";
 import axios from "../../../api/axios";
 import { Alert, Col, Row, Spinner } from "react-bootstrap";
-import OfferCard from "./components/OfferCard";
-import CustomPagination from "./components/CustomPagination";
+import OfferCard from "../../shared/Offer/OfferCard";
+import CustomPagination from "../../shared/CustomPagination";
 
 export default function DashboardSaves(){
     const [loading, setLoading] = useState(true);
