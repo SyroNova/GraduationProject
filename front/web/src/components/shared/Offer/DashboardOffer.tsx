@@ -1,32 +1,38 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import { Alert, Badge, Button, Col, Dropdown, Row, Spinner } from "react-bootstrap";
 import axios from "../../../api/axios";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import type Offer from "../../../types/Offer";
 import { IoMdTime } from "react-icons/io";
 import { getDaysSince } from "../../../utils/dateUtils";
-import { BsBuildings } from "react-icons/bs";
+import { BsBuildings, BsThreeDotsVertical } from "react-icons/bs";
 import { MdArrowBackIosNew } from "react-icons/md";
 import type MetadataResponse from "../../../types/Curriculum/Document";
-import DocumentCard from "./components/DocumentCard";
+import DocumentCard from "../../User/DashboardUser/components/DocumentCard";
 import { isAxiosError } from "axios";
-import CommentSection from "./components/Offer/CommentSection";
+import CommentSection from "./OfferComponents/CommentSection";
 import { FaRegBookmark, FaBookmark } from "react-icons/fa";
 import { IoFlagOutline } from "react-icons/io5";
+import ReportModal from "../ReportModal";
 
 
 export default function DashboardOffer(){
     const { id } = useParams()
 
+    const location = useLocation()
+
+    const navigator = useNavigate()
+
+    const isCompany = location.pathname.startsWith('/dashboard/company')
+
     const [loading, setLoading] = useState(true)
-    const [error, setError] = useState("")
+    const [errorLoad, setErrorLoad] = useState("")
     const [offer, setOffer] = useState<Offer | null>(null)
     const [documents, setDocuments] = useState<MetadataResponse[]>([])
     const [isBookmarked, setIsBookmarked] = useState(offer?.isFavorite ?? false)
     const [showReportModal, setShowReportModal] = useState(false)
-    const [reasonReport, setReasonReport] = useState("")
-    const [successReport, setSuccessReport] = useState(false)
-    const [errorReport, setErrorReport] = useState(false)
+    const [success, setSuccess] = useState("")
+    const [error, setError] = useState("")
 
     const fetchOffer = async (idOffer: string) => {
         const response = await axios.get(`/offers/get/${idOffer}`)
@@ -50,7 +56,7 @@ export default function DashboardOffer(){
         const fetchData = async () => {
             try {
                 setLoading(true)
-                setError("")
+                setErrorLoad("")
 
                 if(id == null){
                     throw new Error("Id offer not valid")
@@ -67,7 +73,7 @@ export default function DashboardOffer(){
                 if(isAxiosError(error)){
                     console.log(error.response?.data)
                 }
-                setError("Error cargando oferta")
+                setErrorLoad("Error cargando oferta")
             }finally{
                 setLoading(false)
             }
@@ -76,10 +82,10 @@ export default function DashboardOffer(){
         void fetchData()
     }, [id])
 
-    if(error || !offer){
+    if(errorLoad || !offer){
         return (
             <Alert variant="danger" className="m-5">
-                {error}
+                {errorLoad}
             </Alert>
         )
     }
@@ -100,37 +106,52 @@ export default function DashboardOffer(){
         }
     }
 
-    const handleReport = async (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault()
-
-        const targetType = "OFFER"
-        const targetId = offer.idOffer
-        const reason = reasonReport
-
+    const handleDownloadDocument = async (idDoc: number) => {
         try {
-            await axios.post('/reports/create', {
-                targetType,
-                targetId,
-                reason
+            const response = await axios.get(`/document/get/${idDoc}`, {
+                responseType: 'blob'
             })
 
-            setSuccessReport(true)
+            const url = window.URL.createObjectURL(response.data)
+
+            const link = document.createElement('a')
+            link.href = url
+
+            const disposition = response.headers['content-disposition']
+
+            const fileName = disposition.match(/filename="(.+)"/)?.[1] ?? 'document'
+
+            link.download = fileName
+
+            document.body.appendChild(link)
+            link.click()
+
+            link.remove()
+            window.URL.revokeObjectURL(url)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    const handleDeleteOffer = async () => {
+        try {
+            await axios.delete(`/offers/delete/${offer.idOffer}`)
+
+            setSuccess("Se ha eliminado correctamente la oferta, una vez salga ya no podra ver su informacion")
 
             setTimeout(() => {
-                setSuccessReport(false)
+                setSuccess("")
             }, 4000)
-
         } catch (error) {
             if(isAxiosError(error)){
                 console.log(error.response?.data)
             }
-            setErrorReport(true)
-            
+            setError("Error al borrar la oferta, porfavor intente nuevamente")
+
             setTimeout(() => {
-                setErrorReport(false)
+                setError("")
             }, 4000)
-        } finally{
-            setShowReportModal(false)
+            
         }
     }
 
@@ -145,18 +166,20 @@ export default function DashboardOffer(){
                     <div>
                         <Row className="">
                             <Col xs="auto" className="mt-2">
-                                <Link className="text-decoration-none text-reset" to="/dashboard/user/home">
+                                <Link className="text-decoration-none text-reset" to={isCompany ? "/dashboard/company/home" : "/dashboard/user/home"} >
                                     <MdArrowBackIosNew size={40}/>
                                 </Link>
                             </Col>
-                            <Col >
-                                <Alert variant="warning" className="mt-5 me-5 fs-5">
-                                    <b>Importante:</b>
-                                    <br />
-                                    Esta plataforma NO intermedia procesos de contratación. 
-                                    Aplica directamente con la empresa según las instrucciones.
-                                </Alert>
-                            </Col>
+                            {!isCompany && (
+                                <Col>
+                                    <Alert variant="warning" className="mt-5 me-5 fs-5">
+                                        <b>Importante:</b>
+                                        <br />
+                                        Esta plataforma NO intermedia procesos de contratación. 
+                                        Aplica directamente con la empresa según las instrucciones.
+                                    </Alert>
+                                </Col>
+                            )}
                         </Row>
                     </div>
                     <div className="d-flex m-5 flex-column gap-4">
@@ -164,6 +187,17 @@ export default function DashboardOffer(){
                             <h1>{offer?.title}</h1>
                             <IoMdTime size={25} />
                             <div className="m-0 text-muted fs-5">{days}</div>
+                            {isCompany && (
+                                <Dropdown className="ms-auto" title="Opciones">
+                                    <Dropdown.Toggle variant="link" bsPrefix="custom-dropdown-toggle">
+                                        <BsThreeDotsVertical size={22} color="gray" />
+                                    </Dropdown.Toggle>
+                                    <Dropdown.Menu>
+                                        <Dropdown.Item onClick={() => navigator(`/dashboard/company/offer/edit/${offer.idOffer}`)}>Editar oferta</Dropdown.Item>
+                                        <Dropdown.Item onClick={handleDeleteOffer}>Eliminar oferta</Dropdown.Item>
+                                    </Dropdown.Menu>
+                                </Dropdown>
+                            )}
                         </div>
                         <div className="d-flex align-items-center gap-2" style={{color: "rgb(30, 64, 175)"}}>
                             <BsBuildings size={30} />
@@ -193,6 +227,7 @@ export default function DashboardOffer(){
                                         key={document.idDocument}
                                         document={document}
                                         isOffer={true}
+                                        handleDownload={handleDownloadDocument}
                                     />
                                 ))
                             }
@@ -213,14 +248,14 @@ export default function DashboardOffer(){
                                 </Button>
                             </Col>
                         </Row>
-                        {successReport && (
+                        {success.length !== 0 && (
                             <Alert variant="success" className="mt-2 mb-0" style={{width: "90%"}}>
-                                Se ha reportado exitosamente la oferta
+                                {success}
                             </Alert>
                         )}
-                        {errorReport && (
+                        {error.length !== 0 && (
                             <Alert variant="danger" className="mt-2 mb-0" style={{width: "90%"}}>
-                                Error al reportar la oferta, porfavor intente nuevamente
+                                {error}
                             </Alert>
                         )}
                     </div>
@@ -228,40 +263,26 @@ export default function DashboardOffer(){
                     <CommentSection idOffer={id!}/>
                 </>
             }
-            <Modal
-                show={showReportModal}
-                onHide={() => setShowReportModal(false)}
-                centered
-            >
-                <Modal.Header closeButton>
-                    <Modal.Title>
-                        <Form.Label htmlFor="reportReason">
-                            Motivo del reporte
-                        </Form.Label>
-                    </Modal.Title>
-                </Modal.Header>
-                <Form onSubmit={handleReport}>
-                    <Modal.Body>
-                            <Form.Control
-                                id="reportReason"
-                                as="textarea"
-                                rows={4}
-                                style={{ resize: 'none' }}
-                                name="reason"
-                                value={reasonReport}
-                                onChange={(e) => {
-                                    setReasonReport(e.target.value)
-                                }}
-                                placeholder="Describe el motivo del reporte"
-                                required
-                            />
-                    </Modal.Body>
-                    <Modal.Footer>
-                        <Button variant="secondary" onClick={() => setShowReportModal(false)}>Cancelar</Button>
-                        <Button type="submit" variant="danger">Reportar</Button>
-                    </Modal.Footer>
-                </Form>
-            </Modal>
+            <ReportModal 
+                idReported={offer.idOffer}
+                typeReported="OFFER"
+                setSuccess={() =>{
+                    setSuccess("Se ha reportado exitosamente la oferta")
+
+                    setTimeout(() => {
+                        setSuccess("")
+                    }, 3000)
+                }}
+                setError={() => {
+                    setError("Error al reportar la oferta, porfavor intente nuevamente")
+
+                    setTimeout(() => {
+                        setError("")
+                    }, 3000)
+                }}
+                setShowReportModal={setShowReportModal}
+                showReportModal={showReportModal}
+            />
         </>
     )
 }
