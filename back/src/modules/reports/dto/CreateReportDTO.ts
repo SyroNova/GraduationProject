@@ -1,10 +1,10 @@
 import { ReporterType } from "../types/ReporterType.js"
-import { TargetType } from "../types/TargetType.js"
+import { EntityType } from "../../../shared/EntityType.js"
 
 export default interface CreateReportDTO{
     reporterType: ReporterType
     reporterId: number
-    targetType: TargetType
+    targetType: EntityType
     targetId: number
     reason: string
 }

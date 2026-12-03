@@ -1,3 +1,4 @@
+import TransactionManager from "../../../shared/TransactionManager.js";
 import CommentModel from "../../comments/model/CommentModel.js";
 import CompanyModel from "../../companies/model/CompanyModel.js";
 import OfferModel from "../../offers/models/OfferModel.js";
@@ -14,7 +15,8 @@ export default class ReportFactory{
         const commentModel = new CommentModel()
         const companyModel = new CompanyModel()
         const userModel = new UserModel()
-        const reportService = new ReportService(reportModel, userModel, companyModel, commentModel, offerModel)
+        const transactionManager = new TransactionManager()
+        const reportService = new ReportService(reportModel, userModel, companyModel, commentModel, offerModel, transactionManager)
         const reportController = new ReportController(reportService)
         return new ReportRouter(reportController)
     }

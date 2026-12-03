@@ -8,7 +8,7 @@ import { ReporterType } from "./types/ReporterType.js";
 export default class ReportController{
     constructor(private readonly reportService: ReportService){}
 
-    public createReport(
+    public async createReport(
         req: AuthRequest,
         res: Response,
         next: NextFunction
@@ -31,12 +31,12 @@ export default class ReportController{
             const data: CreateReportDTO = {
                 reporterType,
                 reporterId,
-                targetType,
+                targetType: targetType,
                 targetId,
                 reason
             }
 
-            const response = this.reportService.createReport(data)
+            const response = await this.reportService.createReport(data)
 
             res.status(200).json(response)
         } catch (error) {
@@ -44,7 +44,7 @@ export default class ReportController{
         }
     }
 
-    public getReport(
+    public async getReport(
         req: Request,
         res: Response,
         next: NextFunction
@@ -56,7 +56,7 @@ export default class ReportController{
                 throw new HttpError("Invalid report ID", 400);
             }
 
-            const response = this.reportService.getReport(idReport)
+            const response = await this.reportService.getReport(idReport)
 
             res.status(200).json(response)
         } catch (error) {

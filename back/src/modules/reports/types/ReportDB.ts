@@ -1,12 +1,12 @@
 import { RowDataPacket } from "mysql2"
-import { TargetType } from "./TargetType.js"
+import { EntityType } from "../../../shared/EntityType.js"
 import { ReporterType } from "./ReporterType.js"
 
 export default interface ReportDB extends RowDataPacket{
     idReport: number
     reporterType: ReporterType
     reporterId: number
-    targetType: TargetType
+    targetType: EntityType
     targetId: number
     reason: string
     status: string
