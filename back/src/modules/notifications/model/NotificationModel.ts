@@ -1,4 +1,5 @@
-import { Pool, PoolConnection, ResultSetHeader } from "mysql2/promise";
+import { Pool, PoolConnection } from "mysql2/promise";
+import { ResultSetHeader } from "mysql2";
 import pool from "../../../config/Database.js";
 import CreateNotificationDTO from "../dto/CreateNotificationDTO.js";
 import NotificationDB from "../types/NotificationDB.js";
