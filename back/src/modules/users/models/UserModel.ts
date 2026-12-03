@@ -55,12 +55,15 @@ export default class UserModel{
                 u.documentType,
                 u.passwordHash,
                 u.phone,
-                r.name role
+                u.isVerified,
+                r.name role,
+                re.idResume
             FROM user u
             INNER JOIN role r on r.idRole = u.idRole
+            INNER JOIN resume re on re.idUser = u.idUser
             WHERE u.document = ?
         `;
-        const [result] = await this.db.execute<UserDB[]>(query, [document]);
+        const [result] = await this.db.execute<UserWithResumeDB[]>(query, [document]);
 
         return result[0] ?? null;
     }
@@ -122,6 +125,18 @@ export default class UserModel{
         `
 
         const [result] = await this.db.execute<UserWithResumeDB[]>(query)
+
+        return result
+    }
+
+    public async verifyUser(idUser: number){
+        const query = `
+            UPDATE user
+            SET isVerified = ?
+            WHERE idUser = ?
+        `
+
+        const [result] = await this.db.execute<ResultSetHeader>(query, [1, idUser])
 
         return result
     }

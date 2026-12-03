@@ -13,6 +13,7 @@ export default interface UserDB extends RowDataPacket{
     birthDate?: Date;
     actualCity?: string;
     gender?: string;
+    isVerified: number;
     role: RoleDB | string;
 }
 
