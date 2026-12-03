@@ -19,3 +19,16 @@ interface CompanyOffer{
     companyName: string
     companyLocation: string
 }
+
+export interface OfferDTOCompany{
+    idOffer: number
+    idCompany: number
+    title: string
+    salaryMin: number
+    salaryMax?: number
+    description: string
+    location: string
+    contractType: TypeContract
+    expireDate?: Date
+    createdAt: Date,
+}
