@@ -47,7 +47,13 @@ export default function DashboardMe(){
 
     const schema = yup.object().shape({
         currentPassword: yup.string().required("Porfavor ingrese su contraseña actual"),
-        newPassword: yup.string().required("Porfavor ingrese la nueva contraseña"),
+        newPassword: yup.string()
+                .required("Porfavor ingrese la nueva contraseña")
+                .min(8, "La contraseña debe tener minimo 8 caracteres")
+                .max(64, "La contraseña no puede superar los 64 caracteres")
+                .matches(/[A-Z]/, "Debe tener al menos una mayúscula")
+                .matches(/[a-z]/, "Debe contener al menos una minúscula")
+                .matches(/\d/, "Debe contener al menos un número"),
         confirmPassword: yup.string().oneOf([yup.ref('newPassword')], "Las contraseñas no coinciden").required("Porfavor ingrese la contraseña nuevamente")
     })
 
