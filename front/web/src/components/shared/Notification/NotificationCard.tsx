@@ -1,5 +1,5 @@
 import { Button, Card } from "react-bootstrap"
-import type NotificationDB from "../../../../types/Notification"
+import type NotificationDB from "../../../types/Notification"
 import { useNavigate } from "react-router-dom"
 
 type Props = {
