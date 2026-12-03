@@ -10,3 +10,7 @@ export default interface User{
     gender?: string;
     role: string;
 }
+
+export interface UserWithResume extends User{
+    idResume: number
+}
