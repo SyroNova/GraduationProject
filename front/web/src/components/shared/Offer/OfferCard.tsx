@@ -1,17 +1,19 @@
 import { Card, Col, Row } from "react-bootstrap";
-import type Offer from "../../../../types/Offer";
+import type Offer from "../../../types/Offer";
 import { FaDollarSign } from "react-icons/fa6";
 import { PiSuitcase } from "react-icons/pi";
 import { CiLocationOn } from "react-icons/ci";
 import { Link } from "react-router";
-import { getDaysSince } from "../../../../utils/dateUtils";
+import { getDaysSince } from "../../../utils/dateUtils";
 import { FaRegBookmark, FaBookmark } from "react-icons/fa";
 import { useState } from "react";
-import axios from "../../../../api/axios";
+import axios from "../../../api/axios";
+import type { OfferCompany } from "../../../types/Offer";
 
 type Props = {
-    data: Offer,
+    data: Offer | OfferCompany,
     isFavorite?: boolean
+    isCompany: boolean
 }
 
 export default function OfferCard(props: Readonly<Props>){
@@ -47,16 +49,25 @@ export default function OfferCard(props: Readonly<Props>){
         }
     }
 
+    const isOffer = (data: Offer | OfferCompany): data is Offer => {
+        return 'company' in data;
+    };
+
     return (
-        <Card className="mb-5" style={{ width: '100%', maxWidth: "45rem", height: "100%", maxHeight: "15rem", position:"relative" }}>
+        <Card className="mb-5" style={{ width: '100%', maxWidth: "50rem", height: "100%", maxHeight: "15rem", position:"relative" }}>
             <Card.Body className="ms-3 mt-2">
                 <Card.Title className="d-flex justify-content-between mb-3" style={{color: "var(--color-text-primary)"}}>
-                    <Link to={`/dashboard/user/offer/${offer.idOffer}`} style={{ color: 'inherit' }}>
+                    <Link to={props.isCompany ? `/dashboard/company/offer/${offer.idOffer}` : `/dashboard/user/offer/${offer.idOffer}`} style={{ color: 'inherit' }}>
                         {offer.title}
                     </Link>
-                    {isBookmarked ? <FaBookmark size={25} onClick={handleBookmarkRemove}/> : <FaRegBookmark size={25} color="gray" onClick={handleBookmarkAdd}/>}
+                    {!props.isCompany && ( 
+                        isBookmarked ? 
+                            <FaBookmark size={25} onClick={handleBookmarkRemove}/> 
+                            : 
+                            <FaRegBookmark size={25} color="gray" onClick={handleBookmarkAdd}/>
+                    )}
                 </Card.Title>
-                <Card.Subtitle className="mb-3 text-muted">{offer.company.companyName}</Card.Subtitle>
+                <Card.Subtitle className="mb-3 text-muted">{isOffer(offer) && offer.company.companyName}</Card.Subtitle>
                 <Row>
                     <Col className="text-center">
                         <CiLocationOn size={25} />
