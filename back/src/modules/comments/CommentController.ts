@@ -14,7 +14,7 @@ export default class CommentController{
         next: NextFunction
     ){
         try {
-            const { id, role } = req.user ?? { id: 5, role: "user" }
+            const { id, role } = req.user ?? { id: 5, role: "USER" }
 
             const commentData: CommentDTO = req.body
 
@@ -56,19 +56,13 @@ export default class CommentController{
         next: NextFunction
     ){
         try {
-            const { id, role } = req.user ?? { id: 5, role: "user" }
-
             const idComment = Number(req.params.idComment)
-
-            if(!id){
-                throw new HttpError("Invalid user", 400)
-            }
 
             if(Number.isNaN(idComment)){
                 throw new HttpError("Invalid idComment", 400)
             }
 
-            const result = await this.commentService.deleteComment(idComment, id, role)
+            const result = await this.commentService.deleteComment(idComment)
 
             res.status(200).json(result)
         } catch (error) {
