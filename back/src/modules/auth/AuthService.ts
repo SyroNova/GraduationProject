@@ -11,6 +11,7 @@ import { ChangePasswordDTO } from "./dto/ChangePasswordDTO.js";
 import LoginCompanyDTO from "./dto/LoginCompanyDTO.js";
 import { LoginCompanyResponseDTO } from "./dto/LoginCompanyResponseDTO.js";
 import CompanyModel from "../companies/model/CompanyModel.js";
+import HttpError from "../../shared/HttpError.js";
 
 export default class AuthService{
 
@@ -41,6 +42,12 @@ export default class AuthService{
             throw new Error('Invalid credentials');
         }
 
+        const isVerified = Boolean(userDB.isVerified)
+
+        if(!isVerified){
+            throw new HttpError("No esta verificado", 403)
+        }
+
         const accessToken = this.tokenService.generateAccessToken({ id: user.idUser, role: user.role });
 
         const refreshToken = this.tokenService.generateRefreshToken();
@@ -48,7 +55,7 @@ export default class AuthService{
         const expiresAt = new Date()
         expiresAt.setDate(expiresAt.getDate() + 7);
 
-        await this.tokenService.saveRefreshToken({ id: user.idUser, refreshToken: refreshToken, createdAt: new Date(), expiresAt: expiresAt, role: user.role })
+        await this.tokenService.saveRefreshToken({ id: user.idUser, refreshToken: refreshToken, createdAt: new Date(), expiresAt: expiresAt, role: user.role, idResume: userDB.idResume })
 
         return { accessToken, refreshToken, role: user.role, idUser: user.idUser };
 
@@ -86,6 +93,19 @@ export default class AuthService{
 
     }
 
+    public async logout(id: number, role: string){
+        const response = await this.sessionModel.logout(id, role)
+
+        if(response.affectedRows === 0){
+            throw new HttpError("Couldn't logout of the session", 400)
+        }
+
+        return {
+            message: "Logout succesfully",
+            data: "Se ha salido de la sesion"
+        }
+    }
+
     public async refreshToken(refresh: RefreshDTO){
         const response: Session | null = await this.sessionModel.getByRefreshToken(refresh);
 
@@ -93,9 +113,9 @@ export default class AuthService{
             throw new Error('Refresh token expired')
         }
 
-        const accessToken = this.tokenService.generateAccessToken({ id: response.idUser, role: response.role })
+        const accessToken = this.tokenService.generateAccessToken({ id: response.id, role: response.role })
 
-        return { accessToken };
+        return { accessToken, id: response.id, role: response.role, idResume: response.idResume };
     }
 
     public async sendCode(document: string): Promise<string> {
@@ -146,6 +166,8 @@ export default class AuthService{
         }
 
         await this.smsModel.deleteSms(result.idSms)
+
+        await this.userModel.verifyUser(user.idUser)
 
         return true;
     }

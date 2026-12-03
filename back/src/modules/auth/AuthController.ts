@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import AuthService from "./AuthService.js";
+import { AuthRequest } from "../../middlewares/AuthMiddleware.js";
+import HttpError from "../../shared/HttpError.js";
 
 export default class AuthController{
     constructor(private readonly authService: AuthService){}
@@ -36,6 +38,31 @@ export default class AuthController{
         }
     }
 
+    public async logout(
+        req: AuthRequest,
+        res: Response,
+        next: NextFunction
+    ) {
+        try {
+            const id = req.user?.id
+            const role = req.user?.role
+
+            if(!id){
+                throw new HttpError("Invalid id", 400)
+            }
+
+            if(!role){
+                throw new HttpError("Invalid role", 400)
+            }
+
+            const response = await this.authService.logout(id, role)
+
+            res.status(200).json(response)
+        } catch (error) {
+            next(error)
+        }
+    }
+
     public async refresh(
         req: Request,
         res: Response,
@@ -46,7 +73,7 @@ export default class AuthController{
 
             const response = await this.authService.refreshToken({ refreshToken });
 
-            res.status(200).json({ accessToken: response.accessToken });
+            res.status(200).json(response);
         } catch (error) {
             next(error);
         }
