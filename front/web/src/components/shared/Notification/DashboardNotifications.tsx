@@ -2,8 +2,9 @@ import { useEffect, useState } from "react"
 import axios from "../../../api/axios"
 import { Alert, Col, Row, Spinner } from "react-bootstrap"
 import { isAxiosError } from "axios"
-import NotificationCard from "./components/NotificationCard"
+import NotificationCard from "./NotificationCard"
 import type NotificationDB from "../../../types/Notification"
+import type BackResponse from "../../../types/BackResponse"
 
 export default function DashboardNotifications(){
 
@@ -17,9 +18,9 @@ export default function DashboardNotifications(){
                 setLoading(true)
                 setError("")
 
-                const response = await axios.get(`/notification/get-all`)
+                const response = await axios.get<BackResponse<NotificationDB[]>>(`/notification/get-all`)
 
-                setNotifications(response.data.result)
+                setNotifications(response.data.data)
             } catch (error) {
                 if(isAxiosError(error)){
                     console.log(error.response?.data)
@@ -32,12 +33,10 @@ export default function DashboardNotifications(){
         void fetchNotifications()
     }, [])
 
-    console.log(notifications)
-
     return(
         <>
             {error &&
-                <Alert variant="warning">
+                <Alert className="m-4" variant="warning">
                     {error}
                 </Alert>
             }
@@ -46,17 +45,19 @@ export default function DashboardNotifications(){
                     <span className="visually-hidden">Loading...</span>
                 </Spinner> 
                 :
-                <Row className="row-gap-2">
+                <div className="row-gap-2">
                     {notifications?.map((noti: NotificationDB) => {
                         return (
-                            <Col key={noti.idNotification}>
-                                <NotificationCard
-                                    data={noti}
-                                />
-                            </Col>
+                            <Row key={noti.idNotification} style={{width: "90%"}}>
+                                <Col>
+                                    <NotificationCard
+                                        data={noti}
+                                    />
+                                </Col>
+                            </Row>
                         )
                     })}
-                </Row>
+                </div>
             }
         </>
     )
