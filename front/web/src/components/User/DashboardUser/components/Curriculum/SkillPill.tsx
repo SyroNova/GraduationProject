@@ -19,7 +19,7 @@ export default function SkillPill({ data, isEditing, onEdit, onDelete }: Readonl
             xs={12} 
             md={6}
         >
-            <div className="justify-content-center p-1" style={{border: '1px solid black', borderRadius: '5px', width: "50%"}}>
+            <div className="justify-content-center p-1" style={{border: '1px solid black', borderRadius: '5px', width: "100%", height: "100%"}}>
                 <Row className="justify-content-center align-items-center">
                     <Col
                         className="text-truncate"
