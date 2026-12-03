@@ -1,5 +1,5 @@
 export interface ChangePasswordProfileDTO{
     document: string;
-    password: string;
+    currentPassword: string;
     newPassword: string;
 }
