@@ -8,9 +8,10 @@ import ConfirmDiscardModal from "../ConfirmDiscardModal";
 type Props = {
     personalData: User | null,
     setPersonalData: React.Dispatch<React.SetStateAction<User | null>>
+    editable: boolean
 }
 
-export default function PersonalDataSection({ personalData, setPersonalData }: Readonly<Props>){
+export default function PersonalDataSection({ personalData, setPersonalData, editable }: Readonly<Props>){
     const [isEditing, setIsEditing] = useState(false)
     const [saved, setSaved] = useState(false)
     const [error, setError] = useState(false)
@@ -26,20 +27,22 @@ export default function PersonalDataSection({ personalData, setPersonalData }: R
                             <LuUser size={40} />
                             <Card.Title className="fs-4 m-0 ms-4">Datos personales</Card.Title>
                         </Col>
-                        {isEditing ?
-                            <Col sm="auto">
-                                <Button className="btn-link bg-transparent" onClick={() => {
-                                    if(hasChanges){
-                                        setShowModal(true)
-                                        return
-                                    }
-                                    setIsEditing(false)
-                                }}>Cancelar</Button>
-                            </Col>
-                            :
-                            <Col sm="auto">
-                                <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
-                            </Col>
+                        {editable && (
+                            isEditing ?
+                                <Col sm="auto">
+                                    <Button className="btn-link bg-transparent" onClick={() => {
+                                        if(hasChanges){
+                                            setShowModal(true)
+                                            return
+                                        }
+                                        setIsEditing(false)
+                                    }}>Cancelar</Button>
+                                </Col>
+                                :
+                                <Col sm="auto">
+                                    <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
+                                </Col>
+                            )
                         }
                     </Row>
                     {isEditing ? 
@@ -73,7 +76,7 @@ export default function PersonalDataSection({ personalData, setPersonalData }: R
                                 </Col>
                                 <Col>
                                     <p className="text-muted mb-1">Documento</p>
-                                    <p>{personalData?.documentType}{" "}{personalData?.document}</p>
+                                    <p>{personalData?.documentType}{" "}{editable ? personalData?.document : "......"}</p>
                                 </Col>
                             </Row>
                             <Row>

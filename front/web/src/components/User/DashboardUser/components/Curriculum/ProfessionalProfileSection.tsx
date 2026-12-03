@@ -9,9 +9,10 @@ import { useState } from "react"
 type Props = {
     professionalProfile: ProfessionalProfile | null,
     setCurriculum: React.Dispatch<React.SetStateAction<Curriculum | null>>
+    editable: boolean
 }
 
-export default function ProfessionalProfileSection({ professionalProfile, setCurriculum }: Readonly<Props>){
+export default function ProfessionalProfileSection({ professionalProfile, setCurriculum, editable }: Readonly<Props>){
     const [isEditing, setIsEditing] = useState(false)
     const [saved, setSaved] = useState(false)
     const [error, setError] = useState(false)
@@ -28,21 +29,23 @@ export default function ProfessionalProfileSection({ professionalProfile, setCur
                             <ImUserTie size={40}/>
                             <Card.Title className="fs-4 m-0 ms-4">Perfil profesional</Card.Title>
                         </Col>
-                        {isEditing ?
-                            <Col sm="auto">
-                                <Button className="btn-link bg-transparent" onClick={() => {
-                                    console.log(hasChanges)
-                                    if(hasChanges){
-                                        setShowModal(true)
-                                        return
-                                    }
-                                    setIsEditing(false)
-                                }}>Cancelar</Button>
-                            </Col>
-                            :
-                            <Col sm="auto">
-                                <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
-                            </Col>
+                        {editable && ( 
+                            isEditing ?
+                                <Col sm="auto">
+                                    <Button className="btn-link bg-transparent" onClick={() => {
+                                        console.log(hasChanges)
+                                        if(hasChanges){
+                                            setShowModal(true)
+                                            return
+                                        }
+                                        setIsEditing(false)
+                                    }}>Cancelar</Button>
+                                </Col>
+                                :
+                                <Col sm="auto">
+                                    <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
+                                </Col>
+                            )
                         }
                     </Row>
                     {isEditing ?

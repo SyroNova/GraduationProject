@@ -14,9 +14,10 @@ type Props = {
     idResume: string
     skills: Skill[]
     setCurriculum: React.Dispatch<React.SetStateAction<Curriculum | null>>
+    editable: boolean
 }
 
-export default function SkillSection({ idResume, skills, setCurriculum }: Readonly<Props>){
+export default function SkillSection({ idResume, skills, setCurriculum, editable }: Readonly<Props>){
     const [isEditing, setIsEditing] = useState(false)
     const [editingId, setEditingId] = useState<string | null>(null)
     const [deleteId, setDeleteId] = useState<string | null>(null)
@@ -97,23 +98,25 @@ export default function SkillSection({ idResume, skills, setCurriculum }: Readon
                                 <GiRibbonMedal size={45}/>
                                 <Card.Title className="fs-4 m-0 ms-4">Habilidades</Card.Title>
                             </Col>
-                            {isEditing ?
-                                <Col sm="auto">
-                                    <Button className="btn-link bg-transparent" onClick={() => {
-                                        console.log(hasChanges)
-                                        if(hasChanges){
-                                            setShowModal(true)
-                                            return
-                                        }
-                                        setIsEditing(false)
-                                        setEditingId(null)
-                                        setIsAdding(skills.length === 0)
-                                    }}>Salir</Button>
-                                </Col>
-                                :
-                                <Col sm="auto">
-                                    <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
-                                </Col>
+                            {editable && (
+                                isEditing ?
+                                    <Col sm="auto">
+                                        <Button className="btn-link bg-transparent" onClick={() => {
+                                            console.log(hasChanges)
+                                            if(hasChanges){
+                                                setShowModal(true)
+                                                return
+                                            }
+                                            setIsEditing(false)
+                                            setEditingId(null)
+                                            setIsAdding(skills.length === 0)
+                                        }}>Salir</Button>
+                                    </Col>
+                                    :
+                                    <Col sm="auto">
+                                        <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
+                                    </Col>
+                                )
                             }
                         </Row>
                         <Row className="mb-3">
