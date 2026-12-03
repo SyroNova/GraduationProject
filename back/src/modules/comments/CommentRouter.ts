@@ -2,6 +2,7 @@ import { Router } from "express";
 import InterfaceRouter from "../../shared/InterfaceRouter.js";
 import CommentController from "./CommentController.js";
 import { validateRequestBody, validateRequestParams } from "../../middlewares/ValidateMiddleware.js";
+import { authMiddleware } from "../../middlewares/AuthMiddleware.js";
 
 export default class CommentRouter implements InterfaceRouter{
     public router: Router;
@@ -10,6 +11,7 @@ export default class CommentRouter implements InterfaceRouter{
     constructor(private readonly commentController: CommentController){
         this.router = Router();
         this.path = '/comments';
+        this.router.use(authMiddleware)
         this.routes();
     }
 
@@ -26,8 +28,8 @@ export default class CommentRouter implements InterfaceRouter{
             this.commentController.getByOfferId.bind(this.commentController)
         )
 
-        this.router.delete(
-            '/delete/:idComment',
+        this.router.patch(
+            '/soft/delete/:idComment',
             validateRequestParams(['idComment']),
             this.commentController.deleteComment.bind(this.commentController)
         )
