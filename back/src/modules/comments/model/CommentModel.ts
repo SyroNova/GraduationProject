@@ -51,6 +51,7 @@ export default class CommentModel{
     public async getById(idComment: number){
         const query = `
             SELECT
+                cmm.idOffer,
                 cmm.idUser,
                 cmm.idComment,
                 cmm.content,
@@ -60,7 +61,8 @@ export default class CommentModel{
                 CASE 
                     WHEN cmm.idCompany IS NOT NULL THEN 'company'
                     ELSE 'user'
-                END AS authorType
+                END AS authorType,
+                cmm.isDeleted
             FROM comments cmm
             LEFT JOIN company c ON c.idCompany = cmm.idCompany
             LEFT JOIN user u ON u.idUser = cmm.idUser
@@ -75,6 +77,7 @@ export default class CommentModel{
     public async getByOfferId(idOffer: number){
         const query = `
             SELECT
+                cmm.idOffer,
                 cmm.idUser,
                 cmm.idComment,
                 cmm.content,
@@ -84,7 +87,8 @@ export default class CommentModel{
                 CASE 
                     WHEN cmm.idCompany IS NOT NULL THEN 'company'
                     ELSE 'user'
-                END AS authorType
+                END AS authorType,
+                cmm.isDeleted
             FROM comments cmm
             LEFT JOIN company c ON c.idCompany = cmm.idCompany
             LEFT JOIN user u ON u.idUser = cmm.idUser
@@ -96,17 +100,14 @@ export default class CommentModel{
         return result
     }
 
-    public async deleteComment(idComment: number, idUser: number | null, idCompany: number | null){
+    public async deleteComment(idComment: number){
         const query = `
-            DELETE FROM comments
+            UPDATE comments
+            SET isDeleted = ?
             WHERE idComment = ?
-            AMD (
-                idUser = ?
-                OR idCompany = ?
-            )
         `
 
-        const [result] = await this.db.execute<ResultSetHeader>(query, [idComment, idUser, idCompany])
+        const [result] = await this.db.execute<ResultSetHeader>(query, [1, idComment])
 
         return result
     }

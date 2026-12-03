@@ -10,7 +10,7 @@ export default class CommentService{
             await this.verifyParent(commentData.idParentComment, commentData.idOffer)
         }
 
-        if(role === "user"){
+        if(role === "USER"){
             const response = await this.commentModel.createCommentUser(id, commentData)
 
             if(response.affectedRows === 0){
@@ -26,7 +26,7 @@ export default class CommentService{
             return { message: "Comment created succesfully", data: comment}
         }
 
-        if(role === "company"){
+        if(role === "COMPANY"){
             const response = await this.commentModel.createCommentCompany(id, commentData)
 
             if(response.affectedRows === 0){
@@ -45,28 +45,17 @@ export default class CommentService{
         return comments 
     }
 
-    public async deleteComment(idComment: number, id: number, role: string){
-        if(role === "user"){
-            const response = await this.commentModel.deleteComment(idComment, id, null)
+    public async deleteComment(idComment: number){
+        const result = await this.commentModel.deleteComment(idComment)
 
-            if(response.affectedRows === 0){
-                throw new HttpError("Comment not found", 404)
-            }
-
-            return { message: "Comment deleted succesfully" }
-        }
-        
-        if(role === "company"){
-            const response = await this.commentModel.deleteComment(idComment, null, id)
-
-            if(response.affectedRows === 0){
-                throw new HttpError("Comment not found", 404)
-            }
-
-            return { message: "Comment deleted succesfully" }
+        if(result.affectedRows === 0){
+            throw new HttpError("Comment couln't be deleted", 400)
         }
 
-        throw new HttpError("Invalid role", 400)
+        return {
+            message: "Comment deleted succesfully",
+            data: []
+        }
     }
 
     private async verifyParent(idParent: number, idOffer: number){

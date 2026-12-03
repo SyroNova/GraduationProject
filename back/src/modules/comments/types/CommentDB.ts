@@ -1,6 +1,7 @@
 import { RowDataPacket } from "mysql2"
 
 export default interface CommentDB extends RowDataPacket{
+    idOffer: number
     idUser: number
     idComment: number
     content: string
@@ -8,4 +9,5 @@ export default interface CommentDB extends RowDataPacket{
     idParentComment: number | null
     authorName: string
     authorType: "company" | "user"
+    isDeleted: boolean
 }
