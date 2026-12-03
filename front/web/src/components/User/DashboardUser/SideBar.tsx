@@ -58,6 +58,7 @@ export default function SideBar(){
                 <Nav.Link as={Link} eventKey="/" to="/" className="sidebar-link" onClick={logout}>
                     <FaSignOutAlt /><span>Cerrar sesión</span>
                 </Nav.Link>
+                
             </Nav>
         </div>
     )
