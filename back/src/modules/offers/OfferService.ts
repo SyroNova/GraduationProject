@@ -89,13 +89,23 @@ export default class OfferService{
         return responseDTO
     }
 
-    public async getAllCompany(idCompany: number){
-        const response = await this.offerModel.getAllCompany(idCompany)
+    public async getAllCompany(idCompany: number, page: number, limit: number){
+        const offset = (page - 1) * limit
 
-        return {
-            message: "Offers fetched succesfully",
-            result: response
+
+        const response = await this.offerModel.getAllCompany(idCompany, offset, limit)
+
+        const totalPages = Math.ceil(response.total / limit)
+
+        const responseDTO: ResponseGetDTO = {
+            page: page,
+            limit: limit,
+            total: response.total,
+            totalPages: totalPages,
+            data: response.result
         }
+
+        return responseDTO
     }
 
     public async getOfferById(id: number, newModel?: OfferModel){
@@ -147,6 +157,7 @@ export default class OfferService{
         
         values.push(idOffer)
 
+
         return this.transactionManager.execute(
             async (conn) => {
                 const { offerModel } = this.getOfferModel(conn)
@@ -166,6 +177,26 @@ export default class OfferService{
 
         
 
+    }
+
+    public async delete(idOffer: number, auditContext: AuditContext){
+        return this.transactionManager.execute(
+            async (conn) => {
+                const { offerModel } = this.getOfferModel(conn)
+
+                const response = await offerModel.delete(idOffer)
+
+                if(response.affectedRows === 0){
+                    throw new HttpError("Error deleting document ", 500)
+                }
+
+                return {
+                    message: "Succesfully deleted offer",
+                    data: []
+                }
+            },
+            auditContext
+        )
     }
 
     private convertDate(stringDate: string): Date{
