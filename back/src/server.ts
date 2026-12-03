@@ -22,7 +22,8 @@ export default class Server{
         this.app.use(express.json());
         this.app.use(cors({
             origin: 'http://localhost:5173',
-            credentials: true
+            credentials: true,
+            exposedHeaders: ['Content-Disposition']
         }))
         this.app.use(cookieParser());
         this.app.use(compression())
