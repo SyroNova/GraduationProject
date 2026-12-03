@@ -2,8 +2,14 @@ import { useState } from "react"
 import RegisterForm from "../../components/User/RegisterUser/RegisterForm";
 import VerifyRegisterSMS from "../../components/User/RegisterUser/VerifyRegisterSMS";
 
-export default function RegisterPageUser(){
-    const [step, setStep] = useState("register");
+type Props = {
+    currentStep?: string
+}
+
+export default function RegisterPageUser(props: Readonly<Props>){
+    const [step, setStep] = useState(props.currentStep ?? "register");
+
+    const isVerifying = props.currentStep !== undefined
 
     return (
         <div className="d-flex justify-content-center align-items-center vh-100">
@@ -11,7 +17,7 @@ export default function RegisterPageUser(){
             <RegisterForm onNext={() => setStep("verify")}/>
         )}
         {step === "verify" && (
-            <VerifyRegisterSMS onBack={() => setStep("register")}/>
+            <VerifyRegisterSMS onBack={() => setStep("register")} isVerifying={isVerifying}/>
         )}
         </div>
     )
