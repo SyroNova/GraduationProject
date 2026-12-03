@@ -12,9 +12,10 @@ type Props = {
     idResume: string
     documentsData: MetadataResponse[] | null
     setDocuments: React.Dispatch<React.SetStateAction<MetadataResponse[] | null>>
+    editable: boolean
 }
 
-export default function DocumentSection({ idResume, documentsData, setDocuments }: Readonly<Props>){
+export default function DocumentSection({ idResume, documentsData, setDocuments, editable }: Readonly<Props>){
     const [saved, setSaved] = useState(false)
     const [error, setError] = useState(false)
     const [isEditing, setIsEditing] = useState(false)
@@ -49,6 +50,33 @@ export default function DocumentSection({ idResume, documentsData, setDocuments 
             setShowModalDelete(false)
         }
     }
+
+    const handleDownloadDocument = async (idDoc: number) => {
+        try {
+            const response = await axios.get(`/document/get/${idDoc}`, {
+                responseType: 'blob'
+            })
+
+            const url = window.URL.createObjectURL(response.data)
+
+            const link = document.createElement('a')
+            link.href = url
+
+            const disposition = response.headers['content-disposition']
+
+            const fileName = disposition.match(/filename="(.+)"/)?.[1] ?? 'document'
+
+            link.download = fileName
+
+            document.body.appendChild(link)
+            link.click()
+
+            link.remove()
+            window.URL.revokeObjectURL(url)
+        } catch (error) {
+            console.log(error)
+        }
+    }
     
     return (
         <>
@@ -59,20 +87,22 @@ export default function DocumentSection({ idResume, documentsData, setDocuments 
                             <GrDocumentText size={45}/>
                             <Card.Title className="fs-4 m-0 ms-4">Archivos adjuntos</Card.Title>
                         </Col>
-                        {isEditing ?
-                            <Col sm="auto">
-                                <Button className="btn-link bg-transparent" onClick={() => {
-                                    if(hasFile){
-                                        setShowModal(true)
-                                        return
-                                    }
-                                    setIsEditing(false)
-                                }}>Salir</Button>
-                            </Col>
-                            :
-                            <Col sm="auto">
-                                <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
-                            </Col>
+                        {editable && (
+                            isEditing ?
+                                <Col sm="auto">
+                                    <Button className="btn-link bg-transparent" onClick={() => {
+                                        if(hasFile){
+                                            setShowModal(true)
+                                            return
+                                        }
+                                        setIsEditing(false)
+                                    }}>Salir</Button>
+                                </Col>
+                                :
+                                <Col sm="auto">
+                                    <Button className="btn-link bg-transparent" onClick={() => setIsEditing(true)}>Editar</Button>
+                                </Col>
+                            )
                         }
                     </Row>
                     <Row>
@@ -86,6 +116,7 @@ export default function DocumentSection({ idResume, documentsData, setDocuments 
                                 >
                                     <DocumentCard 
                                         document={document}
+                                        handleDownload={handleDownloadDocument}
                                         isEditing={isEditing}
                                         onDelete={() => {
                                             setDeleteId(document.idDocument)
