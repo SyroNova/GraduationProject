@@ -73,7 +73,7 @@ export default class UserService{
                 const expiresAt = new Date()
                 expiresAt.setDate(expiresAt.getDate() + 7);
 
-                await tokenService.saveRefreshToken({ id: user.idUser, refreshToken: refreshToken, createdAt: new Date(), expiresAt: expiresAt, role: user.role.name })
+                await tokenService.saveRefreshToken({ id: user.idUser, refreshToken: refreshToken, createdAt: new Date(), expiresAt: expiresAt, role: user.role.name, idResume: resume.insertId })
 
                 return { accessToken, refreshToken, idResume: resume.insertId, idUser: user.idUser, role: user.role.name };
             },
@@ -110,19 +110,20 @@ export default class UserService{
 
         return {
             message: "Succesfully fetched all users",
-            result: response
+            data: response
         }
     }
 
     public async changePassword(changePasswordDTO: ChangePasswordProfileDTO, conn: PoolConnection){
         const { userModel } = this.getAuditModel(conn)
+
         const user = await this.userModel.findByDocument(changePasswordDTO.document);
     
         if(!user){
             throw new Error("User not found");
         }
     
-        const isMatch = await this.verifyPassword(changePasswordDTO.password, user.passwordHash);
+        const isMatch = await this.verifyPassword(changePasswordDTO.currentPassword, user.passwordHash);
     
         if(!isMatch){
             throw new Error("Invalid password")
@@ -141,6 +142,7 @@ export default class UserService{
 
     public async resetPassword(document: string, newPassword: string, conn: PoolConnection){
         const { userModel } = this.getAuditModel(conn)
+
         const user = await this.userModel.findByDocument(document);
     
         if(!user){
