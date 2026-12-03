@@ -35,7 +35,7 @@ export default class CompanyService{
 
         return {
             message: "Company created succesfully",
-            result: safeCompany
+            data: safeCompany
         }
     }
 
@@ -50,7 +50,7 @@ export default class CompanyService{
 
         return {
             message: "Company retrieved successfully",
-            company: safeCompany
+            data: safeCompany
         }
     }
 
@@ -65,7 +65,7 @@ export default class CompanyService{
 
         return {
             message: "Company retrieved succesfully",
-            company: safeCompany
+            data: safeCompany
         }
     }
 
