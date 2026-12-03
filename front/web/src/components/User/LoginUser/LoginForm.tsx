@@ -1,4 +1,4 @@
-import { Button, Card, Form, InputGroup } from "react-bootstrap";
+import { Alert, Button, Card, Form, InputGroup } from "react-bootstrap";
 import { IoEyeOff } from "react-icons/io5";
 import "../../../css/Login/LoginPage.css";
 import { useState } from "react";
@@ -9,6 +9,8 @@ import * as yup from "yup"
 import { Formik } from "formik";
 import axios from "../../../api/axios";
 import UseAuth from "../../../hooks/UseAuth";
+import { isAxiosError } from "axios";
+import UseSms from "../../../hooks/UseSms";
 
 const LOGIN_URL = "/auth/login/user";
 
@@ -18,7 +20,9 @@ type Props = {
 
 export default function LoginForm({onLost}: Readonly<Props>){
     const { setAuth } = UseAuth()
+    const { setDocument } = UseSms()
     const [icon, setIcon] = useState(true);
+    const [error, setError] = useState("")
     const navigator = useNavigate()
 
     const schema = yup.object().shape({
@@ -27,8 +31,8 @@ export default function LoginForm({onLost}: Readonly<Props>){
     })
 
     return(
-        <Card style={{ width: '22rem' }} className="d-flex align-items-center justify-content-center">
-            <Card.Body>
+        <Card style={{ width: '45%' }} className="d-flex align-items-center justify-content-center">
+            <Card.Body style={{width: "80%"}}>
                 <div className="d-flex justify-content-center flex-column align-items-center">
                     <img src={logo} alt="logo" style={{ height: "180px", width: "180px", marginRight: "20px"}}  className="img-fluid" />
                     <p className="fw-bold fs-3 mb-0" style={{color: "var(--color-text-primary)"}}>UrNextJob</p>
@@ -45,16 +49,25 @@ export default function LoginForm({onLost}: Readonly<Props>){
                             const accessToken = response?.data?.accessToken;
                             const role = response?.data?.role;
                             const userId = response?.data?.idUser;
-                            console.log(accessToken, role, userId);
-                            setAuth({ accessToken, role, id: userId });
+                            setAuth({ accessToken, role, id: userId, resumeId: null });
                             await navigator("/dashboard/user");
                         } catch (error) {
-                            console.log(error);
+                            if(isAxiosError(error)){
+                                if(error.response?.status === 403){
+                                    setError("Su usuario no ha sido verificado. Se le enviara a la pagina correspondiente.")
+
+                                    await new Promise(resolve => setTimeout(resolve, 3000))
+
+                                    setError("")
+                                    setDocument(values.document)
+
+                                    await navigator("/verify/user")
+                                }
+                            }
                         } finally{
                             setSubmitting(false);
                         }
-                    }
-                    }
+                    }}
                     initialValues={{
                         document: "",
                         password: "",
@@ -107,6 +120,13 @@ export default function LoginForm({onLost}: Readonly<Props>){
                     <Link to="/" className="btn btn-link link-underline-light p-0">Volver al inicio</Link>
                 </div>
             </Card.Body>
+            {error !== "" && (
+                <div className="d-flex justify-content-center">
+                    <Alert variant="info" className="mt-1" style={{width: "80%"}}>
+                        {error}
+                    </Alert>
+                </div>
+            )}
         </Card>
         
     );
