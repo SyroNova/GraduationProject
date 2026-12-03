@@ -9,7 +9,7 @@ import * as yup from "yup"
 import { Formik } from "formik";
 import axios from "../../../api/axios";
 import UseAuth from "../../../hooks/UseAuth";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 type Props = {
     onContact: () => void
@@ -20,7 +20,7 @@ const LOGIN_URL = "/auth/login/company";
 export default function LoginForm(props: Readonly<Props>){
     const { setAuth } = UseAuth()
     const [icon, setIcon] = useState(true);
-    //const navigator = useNavigate()
+    const navigator = useNavigate()
 
     const schema = yup.object().shape({
         NIT: yup.string().required("El NIT es requerido"),
@@ -47,8 +47,8 @@ export default function LoginForm(props: Readonly<Props>){
                             const role = response?.data?.role;
                             const companyId = response?.data?.idCompany;
                             console.log(accessToken, role, companyId);
-                            setAuth({ accessToken, role, id: companyId });
-                            //await navigator("/dashboard");
+                            setAuth({ accessToken, role, id: companyId, resumeId: null });
+                            await navigator("/dashboard/company/home");
                         } catch (error) {
                             console.log(error);
                         } finally{
