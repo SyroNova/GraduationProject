@@ -3,9 +3,11 @@ import type MetadataResponse from "../../../../types/Curriculum/Document"
 import { GrDocumentText } from "react-icons/gr"
 import { getFileType, getSize } from "../../../../utils/documentUtils"
 import { CiTrash } from "react-icons/ci"
+import "../../../../css/Dashboard/DocumentCard.css"
 
 type Props = {
     document: MetadataResponse
+    handleDownload: (idDoc: number) => void
 } & (
     | {
         isOffer: true
@@ -22,7 +24,9 @@ export default function DocumentCard({ document, ...props }: Readonly<Props>){
 
     if(props.isOffer){
         return (
-            <Card className="h-100">
+            <Card className="h-100" onClick={() => {
+                props.handleDownload(document.idDocument)
+            }}>
                 <Card.Body>
                     <Row className="align-items-center">
                         <Col xs="auto">
@@ -57,7 +61,11 @@ export default function DocumentCard({ document, ...props }: Readonly<Props>){
     //TODO: PUT SECTION FOR DOWNLOADING THE DOCUMENT
 
     return (
-        <Card className="h-100">
+        <Card className="h-100 document-card" onClick={() => {
+            if(!isEditing){
+                props.handleDownload(document.idDocument)
+            }
+        }}>
             <Card.Body>
                 <Row className="align-items-center">
                     <Col xs="auto">
