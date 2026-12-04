@@ -11,7 +11,6 @@ export default class CompanyRouter implements InterfaceRouter{
     constructor(private readonly companyController: CompanyController){
         this.router = Router();
         this.path = '/company';
-        this.router.use(authMiddleware)
         this.routes();
     }
 
@@ -22,14 +21,22 @@ export default class CompanyRouter implements InterfaceRouter{
             this.companyController.register.bind(this.companyController)
         )
 
+        this.router.patch(
+            '/change-password',
+            validateRequestBody(['NIT', 'newPassword']),
+            this.companyController.changePassword.bind(this.companyController)
+        )
+
         this.router.get(
             '/get/id/:id',
+            authMiddleware,
             validateRequestParams(['id']),
             this.companyController.getCompany.bind(this.companyController)
         )
 
         this.router.get(
             '/get/nit/:nit',
+            authMiddleware,
             validateRequestParams(['nit']),
             this.companyController.getByNit.bind(this.companyController)
         )

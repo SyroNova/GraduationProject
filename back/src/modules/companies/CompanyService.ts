@@ -39,6 +39,21 @@ export default class CompanyService{
         }
     }
 
+    public async changePassword(NIT: number, newPassword: string){
+        const hashedPassword = await this.hashPassword(newPassword)
+
+        const result = await this.companyModel.changePassword(NIT, hashedPassword)
+
+        if(result.affectedRows === 0){
+            throw new HttpError("Error changing password", 400)
+        }
+
+        return {
+            message: "Changed password succesfully",
+            data: result.affectedRows
+        }
+    }
+
     public async getCompany(idCompany: number){
         const result = await this.companyModel.getById(idCompany)
 

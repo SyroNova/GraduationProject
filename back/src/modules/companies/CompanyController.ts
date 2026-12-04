@@ -23,15 +23,31 @@ export default class CompanyController{
         }
     }
 
+    public async changePassword(
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) {
+        try {
+            const { NIT, newPassword } = req.body
+
+            const response = await this.companyService.changePassword(NIT, newPassword)
+
+            res.status(200).json(response)
+        } catch (error) {
+            next(error)
+        }
+    }
+
     public async getCompany(
         req: AuthRequest,
         res: Response,
         next: NextFunction
     ){
         try {
-            const idCompany = req.user?.id ?? Number(req.params.id);
+            const idCompany = req.user?.id 
 
-            if(Number.isNaN(idCompany)){
+            if(!idCompany){
                 throw new HttpError("Invalid company ID", 401);
             }
 

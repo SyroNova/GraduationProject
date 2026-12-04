@@ -22,10 +22,23 @@ export default class CompanyModel{
         return result
     }
 
+    public async changePassword(NIT: number, hashedPassword: string){
+        const query = `
+            UPDATE company
+            SET passwordHash = ?
+            WHERE NIT = ?
+        `
+
+        const [result] = await this.db.execute<ResultSetHeader>(query, [hashedPassword, NIT])
+
+        return result
+    }
+
     public async getById(idCompany: number){
         const query = `
             SELECT 
                 c.NIT,
+                c.passwordHash,
                 c.idCompany,
                 c.location,
                 c.description,
@@ -46,6 +59,7 @@ export default class CompanyModel{
             SELECT
                 c.NIT,
                 c.idCompany,
+                c.passwordHash,
                 c.location,
                 c.description,
                 c.name,
