@@ -93,8 +93,8 @@ export default class AuthService{
 
     }
 
-    public async logout(id: number, role: string){
-        const response = await this.sessionModel.logout(id, role)
+    public async logout(refreshToken: string){
+        const response = await this.sessionModel.logout(refreshToken)
 
         if(response.affectedRows === 0){
             throw new HttpError("Couldn't logout of the session", 400)

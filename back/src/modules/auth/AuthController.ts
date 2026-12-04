@@ -1,6 +1,5 @@
 import { NextFunction, Request, Response } from "express";
 import AuthService from "./AuthService.js";
-import { AuthRequest } from "../../middlewares/AuthMiddleware.js";
 import HttpError from "../../shared/HttpError.js";
 
 export default class AuthController{
@@ -39,23 +38,25 @@ export default class AuthController{
     }
 
     public async logout(
-        req: AuthRequest,
+        req: Request,
         res: Response,
         next: NextFunction
     ) {
         try {
-            const id = req.user?.id
-            const role = req.user?.role
+            const refreshToken = req.cookies.refreshToken;
 
-            if(!id){
-                throw new HttpError("Invalid id", 400)
+            if(!refreshToken){
+                throw new HttpError("Invalid refresh token", 400)
             }
 
-            if(!role){
-                throw new HttpError("Invalid role", 400)
-            }
+            const response = await this.authService.logout(refreshToken)
 
-            const response = await this.authService.logout(id, role)
+            res.clearCookie('refreshToken', {
+                httpOnly: true,
+                secure: true,
+                sameSite: "strict",
+                path: '/'
+            })
 
             res.status(200).json(response)
         } catch (error) {

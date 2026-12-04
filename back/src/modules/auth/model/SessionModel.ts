@@ -45,14 +45,13 @@ export default class SessionModel{
         return result[0] ?? null;
     }
 
-    public async logout(id: number, role: string){
+    public async logout(refreshToken: string){
         const query = `
             DELETE FROM session
-            WHERE id = ?
-                AND role = ?
+            WHERE refreshToken = ?
         `
 
-        const [result] = await this.db.execute<ResultSetHeader>(query, [id, role])
+        const [result] = await this.db.execute<ResultSetHeader>(query, [refreshToken])
 
         return result
     }
