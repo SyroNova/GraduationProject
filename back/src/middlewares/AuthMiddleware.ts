@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import HttpError from '../shared/HttpError.js';
 
 export interface AuthRequest extends Request {
     user?: {
@@ -23,6 +24,9 @@ export const authMiddleware = (
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { id: number; role: string };
+        if(!Number.isSafeInteger(decoded.id) || decoded.id <= 0){
+            throw new HttpError("Invalid ID", 401)
+        }
         req.user = decoded;
         next();
     } catch (err: any) {
