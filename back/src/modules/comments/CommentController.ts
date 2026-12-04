@@ -14,12 +14,19 @@ export default class CommentController{
         next: NextFunction
     ){
         try {
-            const { id, role } = req.user ?? { id: 5, role: "USER" }
+            const id = req.user?.id
+            const role = req.user?.role.toUpperCase()
+
+            const allowedRoles = ["COMPANY", "USER"]
 
             const commentData: CommentDTO = req.body
 
             if(!id){
-                throw new HttpError("Invalid user", 400)
+                throw new HttpError("Invalid user", 403)
+            }
+
+            if(!role || !allowedRoles.includes(role)){
+                throw new HttpError("Invalid role", 403)
             }
 
             const result = await this.commentService.createComment(id, role, commentData)
