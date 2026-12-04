@@ -7,8 +7,10 @@ import CustomPagination from "../../shared/CustomPagination"
 import { Alert, Button, Col, Row, Spinner } from "react-bootstrap"
 import OfferCard from "../../shared/Offer/OfferCard"
 import { useNavigate } from "react-router-dom"
+import UseRequiredAuth from "../../../hooks/UseRequiredAuth"
 
 export default function DashboardHome(){
+    const auth = UseRequiredAuth()
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [page, setPage] = useState(1);
@@ -22,7 +24,7 @@ export default function DashboardHome(){
                 setLoading(true)
                 setError("")
 
-                const response = await axios.get<PaginatedResponse<OfferCompany>>(`/offers/get/company/${1}`, {
+                const response = await axios.get<PaginatedResponse<OfferCompany>>(`/offers/get/company/${auth.id}`, {
                     params: {
                         page: page,
                         limit: 4
@@ -41,7 +43,7 @@ export default function DashboardHome(){
         }
 
         void fetchOffers()
-    }, [page])
+    }, [page, auth.id])
 
 
     return (

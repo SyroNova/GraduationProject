@@ -4,8 +4,8 @@ import CommentCard from "./CommentCard"
 import { useState } from "react"
 import axios from "../../../../api/axios"
 import type Comment from "../../../../types/Comment"
-import UseAuth from "../../../../hooks/UseAuth"
 import ReportModal from "../../ReportModal"
+import UseRequiredAuth from "../../../../hooks/UseRequiredAuth"
 
 type Props = {
     idOffer: string
@@ -22,7 +22,7 @@ export default function CommentSection({ idOffer }: Readonly<Props>){
     const [showReportModal, setShowReportModal] = useState(false)
     const [successReport, setSuccessReport] = useState(false)
     const [errorReport, setErrorReport] = useState(false)
-    const { auth } = UseAuth()
+    const auth = UseRequiredAuth()
 
     const buildTree = (comments: Comment[]): CommentNode[] => {
         const build = (parentId: number | null): CommentNode[] => {
@@ -199,7 +199,7 @@ export default function CommentSection({ idOffer }: Readonly<Props>){
                                     <Card className="mb-1" key={comment.idComment} style={{width: "65%"}}>
                                         <Card.Body>
                                             <CommentCard
-                                                idUser={auth?.id ?? "5"}
+                                                idUser={auth.id}
                                                 idOffer={idOffer}
                                                 data={comment}
                                                 replyingTo={isReplying}

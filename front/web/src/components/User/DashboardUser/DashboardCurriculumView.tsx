@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import type Curriculum from "../../../types/Curriculum/Curriculum"
 import axios from "../../../api/axios"
-import UseAuth from "../../../hooks/UseAuth"
 import { Alert, Button, Spinner } from "react-bootstrap"
 import type User from "../../../types/User"
 import { FiDownload } from "react-icons/fi";
@@ -14,6 +13,7 @@ import type MetadataResponse from "../../../types/Curriculum/Document"
 import DocumentSection from "./components/Curriculum/DocumentSection"
 import { isAxiosError } from "axios"
 import { useParams } from "react-router-dom"
+import UseUserAuth from "../../../hooks/UseUserAuth"
 
 export default function DashboardCurriculumView(){
 
@@ -27,22 +27,22 @@ export default function DashboardCurriculumView(){
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
 
-    const { auth } = UseAuth()
+    const auth = UseUserAuth()
 
-    const fetchCurriculum = async (resumeId: string | undefined) => {
-        const response = await axios.get(`/resume/get/${resumeId ?? 1}`) //TODO: REMEMBER TO DELETE THE VALUE WHEN AUTHENTICATION IS PERMITED
+    const fetchCurriculum = async (resumeId: string) => {
+        const response = await axios.get(`/resume/get/${resumeId}`)
         
         return response.data
     }
 
-    const fetchPersonalData = async (idUser: string | undefined) => {
-        const response = await axios.get(`/users/get/id/${idUser ?? 5}`) // TODO: REMEMBER TO DELETE THE VALUE WHEN AUTHENTICATION IS PERMITED
+    const fetchPersonalData = async (idUser: string) => {
+        const response = await axios.get(`/users/get/id/${idUser}`)
         
         return response.data
     }
 
-    const fetchDocuments = async (idResume: string | undefined) => {
-        const response = await axios.get(`/document/get/resume/${idResume ?? 1}`)
+    const fetchDocuments = async (idResume: string) => {
+        const response = await axios.get(`/document/get/resume/${idResume}`)
 
         return response.data
     }
@@ -53,8 +53,8 @@ export default function DashboardCurriculumView(){
                 setLoading(true)
                 setError("")
 
-                const userId = idUser ?? auth?.id
-                const resumeId = idResume ?? auth?.resumeId
+                const userId = idUser ?? auth.id
+                const resumeId = idResume ?? auth.resumeId
 
                 const [resumeData, userData, documentsData] = await Promise.all([
                     fetchCurriculum(resumeId),
@@ -75,7 +75,7 @@ export default function DashboardCurriculumView(){
         
 
         void loadData()
-    }, [auth?.resumeId, auth?.id, idResume, idUser])
+    }, [auth.resumeId, auth.id, idResume, idUser])
 
     if(loading){
         return (
@@ -105,7 +105,7 @@ export default function DashboardCurriculumView(){
             printWindow.document.title = "Generando hoja de vida..."
             printWindow.document.body.innerHTML = '<p>Generando hoja de vida...<p>'
 
-            const resumeId = idResume ?? auth?.resumeId
+            const resumeId = idResume ?? auth.resumeId
 
             const response = await axios.get(`/resume/get/pdf/${resumeId}`)
 
@@ -147,13 +147,13 @@ export default function DashboardCurriculumView(){
                 {/**Section for the professional profile */}
                 <ProfessionalProfileSection professionalProfile={curriculum.professionalProfile} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Section for the work experience */}
-                <WorkExperienceSection idResume={auth?.resumeId ?? "1"} workExperience={curriculum.workExperience} setCurriculum={setCurriculum} editable={isOwned}/>
+                <WorkExperienceSection idResume={auth.resumeId} workExperience={curriculum.workExperience} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Section for the academic experience */}
-                <AcademicExperienceSection idResume={auth?.resumeId ?? "1"} academicExperience={curriculum.academicExperience} setCurriculum={setCurriculum} editable={isOwned}/>
+                <AcademicExperienceSection idResume={auth.resumeId} academicExperience={curriculum.academicExperience} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Card for the skills info */}
-                <SkillSection idResume={auth?.resumeId ?? "1"} skills={curriculum.skills} setCurriculum={setCurriculum} editable={isOwned}/>
+                <SkillSection idResume={auth.resumeId} skills={curriculum.skills} setCurriculum={setCurriculum} editable={isOwned}/>
                 {/**Section for the documents */}
-                <DocumentSection idResume={auth?.resumeId ?? "1"} documentsData={documents.length > 0 ? documents : null} setDocuments={setDocuments} editable={isOwned}/>
+                <DocumentSection idResume={auth.resumeId} documentsData={documents.length > 0 ? documents : null} setDocuments={setDocuments} editable={isOwned}/>
             </div>
         </>
     )

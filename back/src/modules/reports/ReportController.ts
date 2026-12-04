@@ -14,14 +14,17 @@ export default class ReportController{
         next: NextFunction
     ){
         try {
-            //TODO: REMEMBER TO DELETE THE PARAMETERS FOR TESTING
             const { targetType, targetId, reason } = req.body
 
-            const reporterType = req.user?.role.toUpperCase() ?? ReporterType.USER
-            const reporterId = req.user?.id ?? 5
+            const reporterType = req.user?.role.toUpperCase()
+            const reporterId = req.user?.id
 
             if(Number.isNaN(reporterId)){
                 throw new HttpError("Invalid reporter ID", 400);
+            }
+
+            if(!reporterId){
+                throw new HttpError("Invalid user", 400)
             }
 
             if(reporterType !== ReporterType.USER && reporterType !== ReporterType.COMPANY){

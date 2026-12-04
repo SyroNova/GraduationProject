@@ -4,12 +4,12 @@ import PhoneInput, {isValidPhoneNumber} from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import * as yup from "yup"
 import { Formik } from "formik";
-import UseAuth from "../../hooks/UseAuth";
 import { useEffect, useState } from "react";
 import type User from "../../types/User";
 import axios from "../../api/axios";
 import { AxiosError } from "axios";
 import { isEqual } from "lodash";
+import UseUserAuth from "../../hooks/UseUserAuth";
 
 
 type Props = {
@@ -18,17 +18,17 @@ type Props = {
 }
 
 export default function PersonalInfoCard({onNext, onBack}: Readonly<Props>) {
-    const { auth } = UseAuth()
+    const auth = UseUserAuth()
     const [user, setUser] = useState<User | null>(null)
 
     useEffect(() => {
         async function fetchUser() {
-            const response = await axios.get(`/users/get/id/${auth?.id ?? 5}`)//TODO: Recordar quitar el 5
+            const response = await axios.get(`/users/get/id/${auth.id}`)
             setUser(response.data)
         }
 
-        fetchUser()
-    }, [auth?.id])
+        void fetchUser()
+    }, [auth.id])
 
     if(!user){
         return <Spinner animation="border" role="status"><span className="visually-hidden">Loading...</span></Spinner>
@@ -87,7 +87,7 @@ export default function PersonalInfoCard({onNext, onBack}: Readonly<Props>) {
                                 return;
                             }
 
-                            const response = await axios.patch(`/users/patch/${auth?.id ?? 5}`, {
+                            const response = await axios.patch(`/users/patch/${auth.id}`, {
                                 name: values.name,
                                 document: values.document,
                                 documentType: values.documentType,

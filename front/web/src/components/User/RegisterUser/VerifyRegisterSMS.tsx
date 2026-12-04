@@ -49,9 +49,8 @@ export default function VerifyRegisterSMS({ onBack, isVerifying }: Readonly<Prop
 
     const handleSend = async () => {
         // Recordar cambiar en el backend el sms, para que cambie a isValidated a 1
-        console.log(document)
         try {
-            const response = await axios.post(CODE_SEND_URL, JSON.stringify({ document: document ?? 109 }), { // cambiar por phone una vez hago un registro normal y recordar hacer protected routes
+            const response = await axios.post(CODE_SEND_URL, JSON.stringify({ document: document }), { // cambiar por phone una vez hago un registro normal y recordar hacer protected routes
                 headers: {"Content-Type": "application/json"},
                 withCredentials: true
             });

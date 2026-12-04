@@ -15,7 +15,7 @@ export default class OfferController {
         next: NextFunction
     ) {
         try {
-            const idCompany = req.user?.id ?? 1 //TODO: QUITAR CUANDO SE HAGAN LAS PRUEBAS
+            const idCompany = req.user?.id
             const { 
                 title, 
                 description, 
@@ -26,6 +26,9 @@ export default class OfferController {
                 expireDate, 
             } = req.body;
 
+            if(!idCompany){
+                throw new HttpError("Invalid id", 401)
+            }
 
             const auditContext = AuditContextConstructor.get(req);
 
@@ -46,7 +49,7 @@ export default class OfferController {
         next: NextFunction
     ) {
         try {
-            const idUser = req.user?.id ?? 5; // TODO: REMEMBER TO REMOVE THE DEFAULT VALUE WHEN THE AUTHENTICATION IS IMPLEMENTED
+            const idUser = req.user?.id
             const page = Number(req.query.page ?? req.body?.page ?? 1);
             const limit = Number(req.query.limit ?? req.body?.limit ?? 10);
 
@@ -58,6 +61,9 @@ export default class OfferController {
                 throw new HttpError("Limit invalid", 400);
             }
 
+            if(!idUser){
+                throw new HttpError("Invalid id", 401)
+            }
 
             const filterDTO: FilterOfferDTO = {
                 search: (req.query.search as string) ?? req.body?.search,
@@ -86,7 +92,7 @@ export default class OfferController {
         next: NextFunction
     ){
         try {
-            const idCompany = req.user?.id ?? Number(req.params.id)
+            const idCompany = req.user?.id
             const page = Number(req.query.page ?? req.body?.page ?? 1);
             const limit = Number(req.query.limit ?? req.body?.limit ?? 10);
 
@@ -98,7 +104,7 @@ export default class OfferController {
                 throw new HttpError("Limit invalid", 400);
             }
 
-            if (Number.isNaN(idCompany)) {
+            if (!idCompany) {
                 throw new HttpError("Company Id invalid", 400);
             }
 

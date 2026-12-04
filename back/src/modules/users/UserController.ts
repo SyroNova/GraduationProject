@@ -135,7 +135,7 @@ export default class UserController {
         next: NextFunction
     ){
         try {
-            const idUser = req.user?.id ?? 5 //TODO: REMEMBER TO REMOVE THE DEFAULT VALUE WHEN THE AUTHENTICATION IS IMPLEMENTED
+            const idUser = req.user?.id
 
             const idOffer = Number(req.params.idOffer)
 
@@ -161,7 +161,7 @@ export default class UserController {
         next: NextFunction
     ) {
         try {
-            const idUser = req.user?.id ?? 5 //TODO: REMEMBER TO REMOVE THE DEFAULT VALUE WHEN THE AUTHENTICATION IS IMPLEMENTED
+            const idUser = req.user?.id
             const page = Number(req.query.page)
             const limit = Number(req.query.limit)
     
@@ -171,6 +171,10 @@ export default class UserController {
     
             if(Number.isNaN(limit)){
                 throw new HttpError("Limit invalid", 400)
+            }
+
+            if(!idUser){
+                throw new HttpError("Invalid user", 400)
             }
     
             const response = await this.userService.getFavorites(page, limit, idUser);
@@ -188,7 +192,7 @@ export default class UserController {
         next: NextFunction
     ){
         try {
-            const idUser = req.user?.id ?? 5 //TODO: REMEMBER TO REMOVE THE DEFAULT VALUE WHEN THE AUTHENTICATION IS IMPLEMENTED
+            const idUser = req.user?.id
 
             const idOffer = Number(req.params.idOffer)
 
@@ -233,7 +237,12 @@ export default class UserController {
         next: NextFunction
     ){
         try {
-            const idUser = req.user?.id ?? 5 //TODO:RECORDAR QUITAR
+            const idUser = req.user?.id
+
+            if(!idUser){
+                throw new HttpError("Invalid user", 400)
+            }
+
             const file = req.file as Express.Multer.File
 
             const data: SetImageDTO = {
@@ -258,7 +267,11 @@ export default class UserController {
         next: NextFunction
     ){
         try {
-            const idUser = req.user?.id ?? 5 //TODO:RECORDAR QUITAR
+            const idUser = req.user?.id
+
+            if(!idUser){
+                throw new HttpError("Invalid user", 400)
+            }
 
             const response = await this.userService.getImage(idUser)
 

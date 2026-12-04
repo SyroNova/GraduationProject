@@ -11,7 +11,7 @@ import * as yup from "yup";
 import { Formik } from "formik";
 import type Skill from "../../types/Curriculum/Skill";
 import type { SkillEsco } from "../../types/Curriculum/Esco";
-import UseAuth from "../../hooks/UseAuth";
+import UseUserAuth from "../../hooks/UseUserAuth";
 
 type Props = {
     onBack: () => void
@@ -20,7 +20,7 @@ type Props = {
 export default function SkillsCard({onBack}: Readonly<Props>) {
     const navigator = useNavigate()
 
-    const { auth } = UseAuth()
+    const auth = UseUserAuth()
 
     const schema = yup.object().shape({
         skill: yup.object().nullable().required("La habilidad es requerida"),
@@ -51,7 +51,7 @@ export default function SkillsCard({onBack}: Readonly<Props>) {
             }
         }
 
-        fetchSkills()
+        void fetchSkills()
     }, [])
 
     const handleBack = () => {
@@ -78,7 +78,7 @@ export default function SkillsCard({onBack}: Readonly<Props>) {
             setLoading(true)
             setError("")
 
-            const response = await axios.post(`/resume/create/${auth?.resumeId ?? 1}`, {
+            const response = await axios.post(`/resume/create/${auth.resumeId}`, {
                 professionalProfile: resume?.professionalProfile,
                 academicExperience: resume?.academicExperience,
                 workExperience: resume?.workExperience,
@@ -92,7 +92,7 @@ export default function SkillsCard({onBack}: Readonly<Props>) {
             setResume(null)
             setStep("start")
 
-            navigator('/dashboard/user/home')
+            await navigator('/dashboard/user/home')
         } catch (error) {
             console.log(error)
             setError("Error saving resume")

@@ -30,18 +30,17 @@ export default class NotificationController{
         next: NextFunction
     ){
         try {
-            //TODO: REMEMBER TO DELETE THE PARAMETERS FOR TESTING
             const idNoti = Number(req.params.id)
 
-            const recipientId = req.user?.id ?? 5
+            const recipientId = req.user?.id 
 
-            const recipientType = req.user?.role.toUpperCase() ?? RecipientType.USER
+            const recipientType = req.user?.role.toUpperCase()
 
             if(Number.isNaN(idNoti)){
                 throw new HttpError("IdNotification not valid", 400)
             }
 
-            if(Number.isNaN(recipientId)){
+            if(!recipientId){
                 throw new HttpError("IdRecipient not valid", 400)
             }
 
@@ -63,9 +62,9 @@ export default class NotificationController{
         next: NextFunction
     ){
         try {
-            const recipientId = req.user?.id ?? 1
+            const recipientId = req.user?.id
 
-            if(Number.isNaN(recipientId)){
+            if(!recipientId){
                 throw new HttpError("IdRecipient not valid", 400)
             }
 
@@ -83,9 +82,9 @@ export default class NotificationController{
         next: NextFunction
     ){
         try {
-            const recipientId = req.user?.id ?? 1
+            const recipientId = req.user?.id
 
-            if(Number.isNaN(recipientId)){
+            if(!recipientId){
                 throw new HttpError("IdRecipient not valid", 400)
             }
 

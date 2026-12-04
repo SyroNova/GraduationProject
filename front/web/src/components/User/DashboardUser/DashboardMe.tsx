@@ -1,5 +1,4 @@
 import { Alert, Button, Card, Col, Form, InputGroup, Modal, Row, Spinner } from "react-bootstrap";
-import UseAuth from "../../../hooks/UseAuth";
 import { useEffect, useState, type ChangeEvent } from "react";
 import type User from "../../../types/User";
 import axios from "../../../api/axios";
@@ -15,10 +14,11 @@ import { IoEyeOff } from "react-icons/io5";
 import { IoMdEye } from "react-icons/io";
 import { Formik } from "formik";
 import * as yup from "yup"
+import UseUserAuth from "../../../hooks/UseUserAuth";
 
 
 export default function DashboardMe(){
-    const { auth } = UseAuth()
+    const auth = UseUserAuth()
     const [me, setMe] = useState<User | null>(null)
 
     const [loading, setLoading] = useState(true)
@@ -72,7 +72,7 @@ export default function DashboardMe(){
         const fetchMe = async () => {
             try {
                 setLoading(true)
-                const response = await axios.get(`/users/get/id/${auth?.id ?? 5}`)
+                const response = await axios.get(`/users/get/id/${auth.id}`)
 
                 setMe(response.data)
             } catch (error) {
@@ -83,7 +83,7 @@ export default function DashboardMe(){
         }
 
         void fetchMe()
-    }, [auth?.id])
+    }, [auth.id])
 
     const items = [
         { id: 1, data: `${me?.documentType} ${me?.document}`, icon: "document"},
