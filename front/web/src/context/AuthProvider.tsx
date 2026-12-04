@@ -1,13 +1,20 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../api/axios";
 import { isAxiosError } from "axios";
 
 type AuthType = {
     accessToken: string;
     id: string;
-    role: string;
-    resumeId: string | null;
-}
+} & (
+    | {
+        role: "USER"
+        resumeId: string
+    }
+    | {
+        role: "COMPANY"
+        resumeId: null
+    }
+)
 
 type AuthContextType = {
     auth: AuthType | null;
@@ -21,8 +28,26 @@ const AuthContext = createContext<AuthContextType | null> (null);
 export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
     const [auth, setAuth] = useState<AuthType | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const refreshPromise = useRef<Promise<AuthType> | null>(null)
 
-    const logout = async () => {
+    const refreshAuth = useCallback(() => {
+        refreshPromise.current ??= axios.post(
+                '/auth/refresh',
+                {},
+                { withCredentials: true}
+            ).then(response => ({
+                accessToken: response.data.accessToken,
+                id: response.data.id,
+                role: response.data.role,
+                resumeId: response.data.idResume
+            })).finally(() => {
+                refreshPromise.current = null
+            });
+        return refreshPromise.current
+    }, [])
+
+    const logout = useCallback(async () => {
+        localStorage.setItem('loggedOut', 'true')
         try {
             await axios.delete('/auth/logout')
         } catch (error) {
@@ -32,23 +57,20 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
         } finally{
             setAuth(null);
         }
-    }
+    }, []) 
 
     useEffect(() => {
         const initializeAuth = async () => {
             try {
-                const response = await axios.post(
-                    "/auth/refresh",
-                    {},
-                    { withCredentials: true }
-                );
+                setIsLoading(true)
 
-                setAuth({
-                    accessToken: response.data.accessToken,
-                    id: response.data.id,
-                    role: response.data.role,
-                    resumeId: response.data.idResume
-                });
+                const newAuth: AuthType = await refreshAuth();
+
+                if(localStorage.getItem('loggedOut') === 'true'){
+                    throw new Error("User logged out")
+                }
+
+                setAuth(newAuth);
             } catch {
                 setAuth(null);
             } finally {
@@ -56,13 +78,13 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
             }
         };
 
-        initializeAuth();
-    }, []);
+        void initializeAuth();
+    }, [refreshAuth]);
 
     useEffect(() => {
         const requestInterceptor = axios.interceptors.request.use(
             (config) => {
-                if(auth?.accessToken){
+                if(auth?.accessToken && !config.headers.Authorization){
                     config.headers.Authorization = `Bearer ${auth.accessToken}`
                 }
 
@@ -81,25 +103,26 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
             async (error) => {
                 const originalRequest = error.config;
 
+                const excludeRoutes = [
+                    "/auth/refresh",
+                    "/auth/logout",
+                    "/auth/login"
+                ]
+
                 if (
                     error.response?.status === 401 &&
+                    originalRequest &&
                     !originalRequest._retry &&
-                    originalRequest.url !== "/auth/refresh"
+                    !excludeRoutes.includes(originalRequest.url) &&
+                    localStorage.getItem('loggedOut') !== 'true'
                 ) {
                     originalRequest._retry = true;
 
                     try {
-                        const response = await axios.post(
-                            "/auth/refresh",
-                            {},
-                            { withCredentials: true }
-                        );
+                        const newAuth: AuthType = await refreshAuth();
 
-                        const newAuth: AuthType = {
-                            accessToken: response.data.accessToken,
-                            id: response.data.id,
-                            role: response.data.role,
-                            resumeId: response.data.idResume
+                        if(localStorage.getItem('loggedOut') === 'true'){
+                            throw error
                         }
 
                         setAuth(newAuth);
@@ -109,7 +132,9 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
 
                         return axios(originalRequest);
                     } catch {
-                        logout();
+                        if(localStorage.getItem('loggedOut') !== 'true'){
+                            await logout();
+                        }
                     }
                 }
 
@@ -120,10 +145,17 @@ export const AuthProvider = ({ children }: {children: React.ReactNode}) => {
         return () => {
             axios.interceptors.response.eject(responseInterceptor);
         };
-    }, []);
+    }, [logout, refreshAuth]);
+
+    const value = useMemo(() => ({
+        auth,
+        setAuth,
+        logout,
+        isLoading
+    }), [auth, logout, isLoading])
 
     return (
-        <AuthContext.Provider value={{ auth, setAuth, logout, isLoading }}>
+        <AuthContext.Provider value={value}>
             {children}
         </AuthContext.Provider>
     )
