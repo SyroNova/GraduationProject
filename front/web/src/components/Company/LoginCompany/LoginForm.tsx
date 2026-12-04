@@ -10,6 +10,7 @@ import { Formik } from "formik";
 import axios from "../../../api/axios";
 import UseAuth from "../../../hooks/UseAuth";
 import { Link, useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
 
 type Props = {
     onContact: () => void
@@ -39,7 +40,7 @@ export default function LoginForm(props: Readonly<Props>){
                     validationSchema={schema} 
                     onSubmit={ async (values, {setSubmitting}) =>{
                         try {
-                            const response = await axios.post(LOGIN_URL, JSON.stringify(values), {
+                            const response = await axios.post(LOGIN_URL, values, {
                                 headers: {"Content-Type": "application/json"},
                                 withCredentials: true
                             });
@@ -50,6 +51,9 @@ export default function LoginForm(props: Readonly<Props>){
                             setAuth({ accessToken, role, id: companyId, resumeId: null });
                             await navigator("/dashboard/company/home");
                         } catch (error) {
+                            if(isAxiosError(error)){
+                                console.log(error.response?.data)
+                            }
                             console.log(error);
                         } finally{
                             setSubmitting(false);
