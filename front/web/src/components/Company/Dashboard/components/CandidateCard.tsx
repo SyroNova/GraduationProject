@@ -13,10 +13,10 @@ export default function CandidateCard({ data }: Readonly<Props>){
     return (
         <Card>
             <Card.Body>
-                <Card.Title>
+                <Card.Title className="mb-4">
                     <Link className="text-black" to={`/dashboard/company/candidate/${data.idUser}/${data.idResume}`}>{data.name}</Link>
                 </Card.Title>
-                <div className="d-flex gap-3 ">
+                <div className="d-flex gap-3">
                     <Button className="d-flex gap-2 align-items-center" onClick={() => navigator(`/dashboard/company/candidate/${data.idUser}/${data.idResume}`)}>
                         <FiEye />
                         Ver CV completo
