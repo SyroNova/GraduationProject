@@ -59,7 +59,7 @@ export default function DashboardSaves(){
                         {responseOffers?.data.map((offer: Offer) => {
                             return (
                                 <Col key={offer.idOffer} xs={12} md={6}>
-                                    <OfferCard data={offer} isFavorite={offer.isFavorite}/>
+                                    <OfferCard data={offer} isFavorite={offer.isFavorite} isCompany={false}/>
                                 </Col>
                             )
                         })}
