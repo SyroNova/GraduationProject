@@ -49,6 +49,7 @@ export default function LoginForm({onLost}: Readonly<Props>){
                             const accessToken = response?.data?.accessToken;
                             const role = response?.data?.role;
                             const userId = response?.data?.idUser;
+                            localStorage.removeItem('loggedOut')
                             setAuth({ accessToken, role, id: userId, resumeId: null });
                             await navigator("/dashboard/user");
                         } catch (error) {
