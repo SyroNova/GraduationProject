@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react"
+import { createContext, useEffect, useMemo, useState } from "react"
 import axios from "../api/axios"
 
 type ProfileImageContextType = {
@@ -36,8 +36,13 @@ export const ProfileImageProvider = ({ children }: {children: React.ReactNode}) 
         void fetchProfileImage()
     }, [])
 
+    const value = useMemo(() => ({
+        profileImage,
+        setProfileImage
+    }), [profileImage])
+
     return (
-        <ProfileImageContext.Provider value={{ profileImage, setProfileImage }}>
+        <ProfileImageContext.Provider value={value}>
             {children}
         </ProfileImageContext.Provider>
     )
