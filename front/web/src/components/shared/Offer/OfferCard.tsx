@@ -54,7 +54,7 @@ export default function OfferCard(props: Readonly<Props>){
     };
 
     return (
-        <Card className="mb-5" style={{ width: '100%', maxWidth: "50rem", height: "100%", maxHeight: "15rem", position:"relative" }}>
+        <Card style={{ width: '100%', maxWidth: "50rem", height: "18rem", position:"relative" }}>
             <Card.Body className="ms-3 mt-2">
                 <Card.Title className="d-flex justify-content-between mb-3" style={{color: "var(--color-text-primary)"}}>
                     <Link to={props.isCompany ? `/dashboard/company/offer/${offer.idOffer}` : `/dashboard/user/offer/${offer.idOffer}`} style={{ color: 'inherit' }}>
