@@ -36,8 +36,9 @@ export default function DropdownFilters({ variant, filterKey, filters, setFilter
                         <Form.Label>Minimo</Form.Label>
                         <Form.Control 
                             autoFocus
+                            type="text"
                             className="w-auto"
-                            value={filters?.salaryMin ?? ""}
+                            value={filters?.salaryMin || ""}
                             placeholder={`Filtrar por ${variant}`}
                             onChange={(e) => {
                                 const value = Number(e.target.value)
@@ -52,8 +53,9 @@ export default function DropdownFilters({ variant, filterKey, filters, setFilter
                         <Form.Label>Maximo</Form.Label>
                         <Form.Control 
                             autoFocus
+                            type="text"
                             className="w-auto"
-                            value={filters?.salaryMax ?? ""}
+                            value={filters?.salaryMax || ""}
                             placeholder={`Filtrar por ${variant}`}
                             onChange={(e) => {
                                 const value = Number(e.target.value)
