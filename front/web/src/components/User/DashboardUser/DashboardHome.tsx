@@ -133,7 +133,7 @@ export default function DashboardHome(){
                     <span className="visually-hidden">Loading...</span>
                 </Spinner> 
                 :
-                <Row className="row-gap-2">
+                <Row className="g-3">
                     {responseOffers?.data.map((offer: Offer) => {
                         return (
                             <Col key={offer.idOffer} xs={12} md={6}>
